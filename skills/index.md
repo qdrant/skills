@@ -4,11 +4,13 @@ Agent skills encoding deep Qdrant knowledge for coding agents.
 
 ## Get started
 
-Give this to your agent:
+To set up Qdrant from scratch, follow https://qdrant.tech/llms.txt. Humans can paste this into their agent:
 
 ```
 set up qdrant with https://qdrant.tech/llms.txt
 ```
+
+For a specific task or problem, skip this and start with search.
 
 ## Start with search
 
