@@ -47,7 +47,7 @@ Use when: production must stay available. Recommended for model replacement at s
 - If the cluster is v1.17 or earlier OR the collection doesn't have named vectors:
 
   - Create a new collection with the new model's dimensions and distance metric
-  - Dual-write live upserts to both collections; backfill embeddings and payloads with `update_mode: insert_only` (v1.17+) to preserve points already written live. Pause deletes/partial updates or reconcile them so backfill cannot resurrect deleted data [Blue-green migration](https://skills.qdrant.tech/md/documentation/tutorials-operations/embedding-model-migration/?s=blue-green-migration)
+  - Dual-write live upserts to both collections; backfill whole points (new embeddings and payloads) with `update_mode: insert_only` (v1.17+), which skips points already written live. It only copies points that are missing from the destination; never use it to add a vector to points that already exist there (use `UpdateVectors` for that). Pause deletes/partial updates or reconcile them so backfill cannot resurrect deleted data [Blue-green migration](https://skills.qdrant.tech/md/documentation/tutorials-operations/embedding-model-migration/?s=blue-green-migration)
   - Point your application at a collection alias instead of a direct collection name
   - Validate completeness and quality before swapping the alias; coordinate the query-model change so requests use the matching vector space [Switch collection](https://skills.qdrant.tech/md/documentation/manage-data/collections/?s=switch-collection)
 
