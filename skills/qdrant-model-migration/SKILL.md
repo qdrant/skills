@@ -13,7 +13,7 @@ Vectors from different models are incompatible. You cannot mix old and new embed
 
 1. **Re-embed.** A different model, provider, or dimension count means re-embedding every point into a new vector space. Do not reuse or mix the old vectors with the new ones. The exceptions are in **Can I Avoid Re-embedding?**
 2. **Check the server version and the collection.** On v1.18 or later with a collection that already uses named vectors, add the new vector in place. Otherwise create a new collection and use an alias. Never assume you can add a named vector without checking the version.
-3. **Write to both before backfilling.** Enable dual writes, then backfill. If writes can't be paused, also handle concurrent deletes and updates; dual writes and `insert_only` alone do not.
+3. **Write to both before backfilling.** Enable dual writes, then backfill. If writes can't be paused, also handle concurrent deletes and updates; dual writes and `insert_only` alone do not. Use ordered change replay with a cutover barrier, or version- and tombstone-aware reconciliation, so a stale backfill cannot overwrite newer data or resurrect deleted points.
 4. **Compare, then cut over.** Validate backfill completeness and retrieval quality, pairing each query embedding model with its matching vector field (`using`) or collection. Switch the query model and `using` or the alias together.
 5. **Retire last.** Keep old embeddings and dual writes through a rollback observation period. Aliases redirect requests; they do not copy payloads.
 
