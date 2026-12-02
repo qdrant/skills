@@ -7,6 +7,14 @@ description: "Setting up and running Qdrant Hybrid Cloud on your own Kubernetes 
 
 You've already chosen Hybrid Cloud (managed control plane on your own infra). If you're still deciding, that's the `qdrant-deployment-options` skill. Most setup failures trace to one of two things: **storage** (the CSI driver can't do what Qdrant needs) or **connectivity** (the agent can't reach Qdrant Cloud). Diagnose which before touching anything else.
 
+## Check These First
+
+Use when: planning the install, or an environment is stuck in "installing".
+
+- **Outbound connectivity:** the agent must reach `grpc.cloud.qdrant.io` and `api.cloud.qdrant.io` on port 443. A strict egress firewall or proxy blocks this silently, and an agent that is running but never turns the environment green is usually this. Check egress and the proxy settings (editable in the environment) before blaming the pods or recreating anything.
+- **Internal registry:** if images can't be pulled from `registry.cloud.qdrant.io`, mirror the `/qdrant/` images and `/qdrant-charts/` charts into your own registry, then point the container and chart URLs at the mirror in the environment's advanced section, with the registry credentials. These URLs are editable on the existing environment. Sync *all* architectures (or the right one) or ARM/x86 nodes will fail to pull.
+- **Backups on your platform:** Linode/LKE and Vultr don't support CSI volume snapshots, so volume backups, including an existing nightly volume backup routine, will not work there. Plan an alternative before installing. Check your provider's snapshot page for other platforms.
+
 ## Preparing the Kubernetes cluster (do this first)
 
 Use when: about to create the environment, or the install/cluster provisioning failed on storage.
@@ -14,8 +22,7 @@ Use when: about to create the environment, or the install/cluster provisioning f
 - Qdrant needs a block-storage CSI driver. Network storage (NFS) and object storage (S3) are unsupported: a cluster wired to those will fail, not degrade [Prerequisites](https://skills.qdrant.tech/md/documentation/hybrid-cloud/hybrid-cloud-setup/).
 - Create the `StorageClass` (with `allowVolumeExpansion: true`) and the `VolumeSnapshotClass` *beforehand*, not after. Without volume expansion you can't grow disk later; without a `VolumeSnapshotClass` and the CSI snapshot controller you can't take backups.
 - Any standards-compliant Kubernetes works; check the [Deployment Platforms](https://skills.qdrant.tech/md/documentation/hybrid-cloud/platform-deployment-options/) page for your managed provider's setup guidance.
-- Platform matters for what storage supports: some (e.g. Linode/LKE, Vultr) don't support CSI volume snapshots at all, so backups are unavailable there. Check your provider's snapshot page and prefer its recommended instance and disk types (e.g. gp3 on EKS, Premium SSD v2 on AKS) before committing.
-- Confirm outbound connectivity: the agent opens connections to `grpc.cloud.qdrant.io` and `api.cloud.qdrant.io` on 443. Firewalls/egress proxies block this silently: a "stuck installing" agent is usually this.
+- Prefer your provider's recommended instance and disk types (e.g. gp3 on EKS, Premium SSD v2 on AKS) before committing.
 - You need `cluster-admin` plus `kubectl` and `helm` configured against the target cluster.
 
 ## Creating the environment
@@ -25,7 +32,7 @@ Use when: running the install wizard in the Cloud Console.
 - The **Kubernetes namespace is permanent**: it's the one choice you can't change later. Everything else (node selectors, tolerations, registry URLs, proxy) is editable after creation, so don't over-think them now.
 - The wizard's install command is for the initial install only; update the agent and operator from the Console afterward [Generate installation command](https://skills.qdrant.tech/md/documentation/hybrid-cloud/hybrid-cloud-setup/?s=generate-installation-command).
 - Advanced operator behavior (pod scheduling, security context, ingress, networking, and snapshot management) is tuned in the operator configuration at the environment level, and can be changed after install [Operator configuration](https://skills.qdrant.tech/md/documentation/hybrid-cloud/operator-configuration/).
-- Air-gapped or registry-restricted? Mirror the `/qdrant/` images and `/qdrant-charts/` charts into your own registry and set the container + chart URLs in the environment's advanced section. Sync *all* architectures (or the right one) or ARM/x86 nodes will fail to pull.
+- Air-gapped or registry-restricted? See "Check These First" for mirroring images and charts.
 
 ## Creating a cluster in the environment
 
@@ -54,7 +61,8 @@ Use when: setting log levels or wiring cluster logs into your stack. (For metric
 
 - Provision on NFS, S3, or any non-block storage: it's unsupported and will fail outright, not just run slowly.
 - Create the `StorageClass`/`VolumeSnapshotClass` (or enable `allowVolumeExpansion`) after the fact, then discover you can't scale disk or take backups. They must exist beforehand.
-- Assume backups "just work" on Linode or Vultr: verify CSI snapshot support for your platform first.
+- Assume volume backups "just work" on Linode/LKE or Vultr: they have no CSI volume snapshots, so a nightly volume backup routine will not work there; verify snapshot support for your platform first.
+- Debug a stuck "installing" environment by recreating it or blaming the pods before checking egress to port 443 and the proxy.
 - Expose a cluster via LoadBalancer/Ingress without setting an API key, or leave port 6335 publicly reachable.
 - Regenerate the install command (or rotate secrets) and forget to reapply it: the agent-to-Cloud link breaks silently until you do.
 - Delete a Hybrid Cloud environment before deleting its clusters: tear down clusters first, then the environment, then run the cleanup script, or you'll strand resources in the cluster.

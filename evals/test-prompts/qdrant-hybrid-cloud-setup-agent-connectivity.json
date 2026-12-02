@@ -6,7 +6,7 @@
   "rubric": [
     {
       "type": "must",
-      "text": "Identifies that the agent needs outbound connectivity to grpc.cloud.qdrant.io and api.cloud.qdrant.io on port 443, and that the strict egress firewall/proxy is the most likely cause of the stuck 'installing' state"
+      "text": "Identifies that the agent needs outbound connectivity to grpc.cloud.qdrant.io and api.cloud.qdrant.io on port 443, and that the strict egress firewall/proxy is a likely cause of the stuck 'installing' state, to be checked alongside the stale secrets from regenerating the install command"
     },
     {
       "type": "must",

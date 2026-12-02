@@ -10,6 +10,15 @@ Qdrant does NOT build HNSW indexes immediately. Small segments use brute-force u
 - Understand the indexing optimizer [Indexing optimizer](https://skills.qdrant.tech/md/documentation/ops-optimization/optimizer/?s=indexing-optimizer)
 
 
+## Search Is Slow or Uneven After a Bulk Load
+
+Use when: the upload finished but search is slow or inconsistent for minutes or hours, for example while the optimizer is still catching up.
+
+- This is expected, not a bug or a misconfiguration. Segments below `indexing_threshold_kb` have no HNSW graph and are searched by brute force, and segments that just crossed it are queued for the optimizer, so some segments are indexed and others are not. Latency evens out once the optimizer finishes.
+- Confirm it is progress and not a failure: check the optimization status and wait for `optimizer_status` to return to `ok` and for the indexed point count to approach the total [Optimization monitoring](https://skills.qdrant.tech/md/documentation/ops-optimization/optimizer/?s=optimization-monitoring)
+- Tell the user how long it should last: large merges and HNSW rebuilds legitimately take hours on big datasets (see below), so judge it by optimizer progress, not wall-clock time.
+
+
 ## Uploads/Ingestion Too Slow
 
 Use when: upload or upsert API calls are slow.
@@ -61,4 +70,5 @@ Use when: HNSW builds slowly after adding payload indexes, especially on high-ca
 
 - Do not create payload indexes AFTER HNSW is built without triggering a re-index afterward -- filterable HNSW edges won't exist for the new index until segments are re-optimized
 - Do not use `m=0` for bulk uploads into an existing collection, it might drop the existing HNSW and cause long reindexing 
+- Do not diagnose slow or uneven search right after a bulk load as a defect or tune search parameters for it; check optimizer progress first, because unindexed segments are brute-forced by design
 - Do not upload one point at a time (per-request overhead dominates)

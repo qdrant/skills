@@ -12,6 +12,18 @@ allowed-tools:
 This document covers data volume scaling scenarios,
 where the total size of the dataset exceeds the capacity of a single node.
 
+## Which Strategy Applies
+
+Decide from how queries reach the data before choosing a strategy:
+
+| Queries | Strategy |
+|---|---|
+| Each query is restricted to one tenant's or user's subset | [Tenant Scaling](#tenant-scaling) |
+| Only recent data needs fast search, and old data can expire or move | [Sliding Time Window](#sliding-time-window) |
+| No tenant key and no time dimension: every query can match any point | [Global Search](#global-search): vertical scaling first, then horizontal |
+
+If the data has no tenant key to partition by and no time dimension to age out, tenant scaling and sliding time window do not apply. Do not invent a tenant or time partition for it; treat it as global search.
+
 ## Tenant Scaling
 
 If the use case is multi-tenant, meaning that each user only has access to a subset of the data,
