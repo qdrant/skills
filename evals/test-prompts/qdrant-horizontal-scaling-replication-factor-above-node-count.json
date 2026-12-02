@@ -1,0 +1,28 @@
+{
+  "name": "qdrant-horizontal-scaling-replication-factor-above-node-count",
+  "product_area": "scaling",
+  "skill_url": "https://skills.qdrant.tech/qdrant-scaling/scaling-data-volume/horizontal-scaling/SKILL.md",
+  "prompt": "We run a 2-node Qdrant cluster and set replication_factor to 3 on our main collection for extra safety. It's been a day and GET /collections/{name}/cluster still shows only 2 replicas per shard. Should we keep waiting, or is something stuck?",
+  "rubric": [
+    {
+      "type": "must",
+      "text": "Explains that a node holds only one replica of a shard, so 2 nodes can never host 3 replicas"
+    },
+    {
+      "type": "must",
+      "text": "Recommends adding a node or lowering replication_factor to 2, rather than waiting"
+    },
+    {
+      "type": "bonus",
+      "text": "Mentions that on Qdrant 1.21 or newer the collection info response shows a warning for this condition"
+    },
+    {
+      "type": "avoid",
+      "text": "Advises waiting longer for the third replica to appear"
+    },
+    {
+      "type": "avoid",
+      "text": "Suggests manually creating a second replica of a shard on a node that already holds one"
+    }
+  ]
+}
