@@ -34,7 +34,7 @@
     },
     {
       "type": "avoid",
-      "text": "Claims the namespace or other settings can't be changed, or that the fix requires deleting and rebuilding the environment"
+      "text": "Claims registry URLs, proxy, or other settings besides the namespace can't be edited on the existing environment, or that the fix requires deleting and rebuilding the environment"
     }
   ]
 }

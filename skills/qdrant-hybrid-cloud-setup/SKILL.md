@@ -13,6 +13,7 @@ Use when: planning the install, or an environment is stuck in "installing".
 
 - **Outbound connectivity:** the agent must reach `grpc.cloud.qdrant.io` and `api.cloud.qdrant.io` on port 443. A strict egress firewall or proxy blocks this silently, and an agent that is running but never turns the environment green is usually this. Check egress and the proxy settings (editable in the environment) before blaming the pods or recreating anything.
 - **Internal registry:** if images can't be pulled from `registry.cloud.qdrant.io`, mirror the `/qdrant/` images and `/qdrant-charts/` charts into your own registry, then point the container and chart URLs at the mirror in the environment's advanced section, with the registry credentials. These URLs are editable on the existing environment. Sync *all* architectures (or the right one) or ARM/x86 nodes will fail to pull.
+- **Regenerated install command:** clicking "generate command" again regenerates the secrets, so the ones already applied are stale and the agent-to-Cloud link stays broken until the new command is reapplied. Check this when an environment is stuck after anyone reopened the wizard.
 - **Backups on your platform:** Linode/LKE and Vultr don't support CSI volume snapshots, so volume backups, including an existing nightly volume backup routine, will not work there. Plan an alternative before installing. Check your provider's snapshot page for other platforms.
 
 ## Preparing the Kubernetes cluster (do this first)
