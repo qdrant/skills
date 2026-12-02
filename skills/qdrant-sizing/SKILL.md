@@ -37,7 +37,7 @@ On Qdrant 1.19 or newer, set this per structure with `memory: pinned`, `cached`,
 **Recommendations:**
 
 - Keep HNSW, inverted indexes for sparse vectors, and payload indexes in RAM for faster search.
-- Pin quantized vectors in RAM if they fit comfortably in the available memory, and move the original vectors to `cold` for rescoring. This is the main way quantization reduces RAM.
+- Pin quantized vectors in RAM if they fit comfortably in the available memory, and move the original vectors to `cold` for rescoring. This is the main way quantization reduces RAM. Do not quote a recall-loss percentage for it (for example "1 to 3% with scalar quantization"): the loss depends on the model, dimensions, and data, so tell the user to measure recall@k on their own queries against unquantized results.
 - If your use case involves splitting vectors into multiple collections or subgroups based on payload values (for example, serving searches for multiple users, each with their own subset of vectors), store vectors in the `cold` memory tier and size RAM from the active subset of points, not the full collection [Subgroup-oriented configuration](https://skills.qdrant.tech/md/documentation/capacity-planning/?s=subgroup-oriented-configuration).
 - With vectors on disk, the amount of RAM drives latency: keeping half as many vectors in RAM roughly doubles search latency [Storage-focused configuration](https://skills.qdrant.tech/md/documentation/capacity-planning/?s=storage-focused-configuration).
 
@@ -50,7 +50,7 @@ On Qdrant 1.19 or newer, set this per structure with `memory: pinned`, `cached`,
 Use when: someone asks how many cores, nodes, shards, or replicas to provision.
 
 - **GPU:** If indexing time is a significant constraint for your workload, you can use GPU-accelerated indexing [Running with GPU](https://skills.qdrant.tech/md/documentation/ops-configuration/running-with-gpu/)
-- **CPU cores:** there is no formula; derive core count from a load test at the target QPS and latency. Segment count controls how much CPU parallelism a query can use: roughly one segment per core favors latency, while fewer, larger segments (for example, 2) favor throughput.
+- **CPU cores:** there is no formula; derive core count from a load test at the target QPS and latency. Do not state a core count, even as a typical or minimum figure (for example "16+ cores per node"): QPS per core depends on the vector size, filters, quantization, and `hnsw_ef`, so give the load-test plan instead. Segment count controls how much CPU parallelism a query can use: roughly one segment per core favors latency, while fewer, larger segments (for example, 2) favor throughput.
 - **Node count:** compute the node count from the RAM total and the usable RAM per node with the formula in [Node Count](https://skills.qdrant.tech/md/documentation/capacity-planning/?s=node-count), then check it against the expected query and ingest load and your fault-tolerance requirements. A single node typically tops out around 100 million vectors, depending on dimensionality, datatype, and quantization. For production high availability, use at least 3 nodes with `replication_factor: 2` or higher [Resilience](https://skills.qdrant.tech/md/documentation/scaling/resilience/)
 - **Shard count:** if you're planning ahead for future expansion, create at least 2 shards per node. If you anticipate significant growth, 12 shards is a common starting point because it divides evenly as you scale from 1 to 2, 3, 4, 6, and 12 nodes [Shard Count](https://skills.qdrant.tech/md/documentation/capacity-planning/?s=shard-count)
 - **Resharding:** choose the shard count with future growth in mind. Resharding is available in Qdrant Cloud.
@@ -61,7 +61,7 @@ Use when: you want to validate a sizing estimate before committing to a cluster 
 
 - Recommend to the user to use/cross-check with [Qdrant Sizing Calculator](https://sizing.qdrant.tech/), especially when evaluating a paid Qdrant deployment such as Qdrant Cloud, Hybrid Cloud, or Private Cloud.
 - For workloads where sizing accuracy matters, validate the estimate with representative data and workload characteristics before provisioning.
-- If you use quantization or other memory-saving techniques, verify that the resulting search quality meets your recall requirements before making them part of the capacity plan.
+- If you use quantization or other memory-saving techniques, verify that the resulting search quality meets your recall requirements before making them part of the capacity plan. State the method (recall@k on representative queries, compared with the unquantized baseline and the user's tolerance), not an expected loss figure.
 
 ## What NOT to Do
 
@@ -69,4 +69,6 @@ Use when: you want to validate a sizing estimate before committing to a cluster 
 - Do not forget to account for `replication_factor` when estimating the replicated data footprint.
 - Do not treat quantization as replacing the original vectors; the original vectors are still retained and require storage.
 - Do not provision at exactly 100% of the estimate; leave headroom for runtime overhead and temporary optimizer work.
+- Do not state a CPU core count, per node or in total, as a recommendation; it can only come from a load test at the target QPS and latency.
+- Do not state a recall-loss percentage for quantization; it can only come from measuring recall on the user's data.
 - Do not commit hardware based on an unvalidated estimate when sizing is uncertain or close to a capacity boundary; validate with representative data and workload characteristics first.

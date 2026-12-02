@@ -9,6 +9,17 @@ The outer query fuses ranked candidate lists from all parallel prefetches into o
 
 Tune in this order, cheapest first: confirm fusion beats each prefetch alone on your labels, compare Qdrant's default RRF vs DBSF, if tuning RRF: settle `k`, then sweep weights at that `k`, and validate on held-out queries. A weight pair is only valid for the `k` it was tuned with [Tune in this order](https://skills.qdrant.tech/md/documentation/search-tuning/how-to-tune-hybrid-search/?s=tune-in-this-order)
 
+## Choosing a Fusion Method
+
+| Situation | Use |
+|---|---|
+| Prefetch scores are on different scales (BM25 and cosine) and you want a baseline | RRF at the defaults (`k=2`, equal weights) |
+| You trust each retriever's raw scores to carry magnitude | DBSF, compared against RRF on your labels |
+| Recency, popularity, or other payload values should affect the ranking | `FormulaQuery` |
+| Top-K precision justifies much more compute | Late-interaction multivector reranking, after checking cheaper options such as MUVERA |
+
+Two rules apply to every row. Choose between methods with comparative experiments on your own queries and labels, not by default or by intuition. And never combine raw scores from incomparable scales (BM25 and cosine) with a plain linear weighted sum: use rank-based fusion, or normalize each prefetch's scores first.
+
 ## Scores Are Not Comparable Across Prefetches & You Want Some Easy Baseline
 
 Use when: searches produce scores on different scales, like BM25 and cosine on dense embeddings.
@@ -17,7 +28,7 @@ Use when: searches produce scores on different scales, like BM25 and cosine on d
 - **[RRF](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=reciprocal-rank-fusion-rrf)** (Reciprocal Rank Fusion): rank-based, ignores scores magnitude.
 - Start with RRF at Qdrant's defaults, `k=2` and equal weights.
 - Tune `k` to [control rank sensitivity in RRF fusion](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=setting-rrf-constant-k), choosing the value from your labels [Use labels to choose a `k` range](https://skills.qdrant.tech/md/documentation/search-tuning/how-to-tune-hybrid-search/?s=use-labels-to-choose-a-k-range).
-- Add per-prefetch **weights** when one search should dominate, using [Weighted RRF](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=weighted-rrf). Weights should be customized per collection and retrievers' score distributions. [Tune weights last](https://skills.qdrant.tech/md/documentation/search-tuning/how-to-tune-hybrid-search/?s=tune-weights-last).
+- Add per-prefetch **weights** when one search should dominate, using [Weighted RRF](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=weighted-rrf). Weights should be customized per collection and retrievers' score distributions: tune them on labeled queries, and do not guess them. [Tune weights last](https://skills.qdrant.tech/md/documentation/search-tuning/how-to-tune-hybrid-search/?s=tune-weights-last).
 
 ### DBSF
 - **[DBSF](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=distribution-based-score-fusion-dbsf)** (Distribution-Based Score Fusion): normalizes each prefetch's scores (mean ± 3 standard deviations) before fusing, so pick it when you trust the retrievers' raw scores to carry magnitude. Normalization is per query, so don't compare absolute DBSF scores across queries, and raise the prefetch `limit` if one outlier makes rankings unstable.
@@ -51,7 +62,7 @@ More candidates only help if the ranker can use them. [Deeper prefetches can rai
 You can use any type of vector as an outer query over the prefetches, to perform the fusion on the server-side in one QueryAPI request: sparse, dense, multivector. For that, same type of vector representations for documents need to be stored as named vectors per point.
 
 Instead of using client-side fusion through cross-encoders, a popular option is **Late interaction models-based fusion**, through reranking on multivectors (e.g. ColBERT for text, ColPali and ColQwen for images).
-- Most precise but highest compute/resource usage.
+- Most precise but highest compute/resource usage. Evaluate cheaper analogues first, for example MUVERA [multi-vector Qdrant search course](https://skills.qdrant.tech/md/course/multi-vector-search/).
 - Configure multivectors used for fusion through reranking with HNSW disabled like in [Hybrid Search with Reranking tutorial](https://skills.qdrant.tech/md/documentation/tutorials-basics/reranking-hybrid-search/).
 
 ## What NOT to Do
