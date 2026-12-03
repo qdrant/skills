@@ -1,6 +1,6 @@
 ---
 name: qdrant-advisor
-description: "Diagnose, troubleshoot, and advise on any Qdrant deployment by loading the latest official Qdrant skills live from skills.qdrant.tech. Use this whenever someone raises a Qdrant problem or question — slow or degraded search, high or growing memory / OOM crashes, optimizer stuck or slow, indexing slowness, scaling and sharding decisions (node count, QPS, latency, multitenancy, vertical vs horizontal), poor or irrelevant search results, hybrid search and reranking, embedding-model migration, version upgrades and compatibility, monitoring and observability (Prometheus, Grafana, health checks, /metrics, /telemetry), deployment choices (local, Docker, self-hosted, Qdrant Cloud, embedded), or client-SDK questions (Python, TypeScript, Rust, Go, .NET, Java). Trigger especially when the context is clearly a Qdrant cluster, collection, or vector-search deployment. Always prefer this skill over answering from memory: it pulls current, authoritative guidance and only the relevant context."
+description: "Diagnose, troubleshoot, and advise on any Qdrant deployment by loading the latest official Qdrant skills live from skills.qdrant.tech. Use this whenever someone raises a Qdrant problem or question — slow or degraded search, high or growing memory / OOM crashes, optimizer stuck or slow, indexing slowness, scaling and sharding decisions (node count, QPS, latency, multitenancy, vertical vs horizontal), poor or irrelevant search results, hybrid search and reranking, embedding-model migration, version upgrades and compatibility, monitoring and observability (Prometheus, Grafana, health checks, /metrics, /telemetry), deployment choices (local, Docker, self-hosted, Qdrant Cloud, Serverless, embedded), or client-SDK questions (Python, TypeScript, Rust, Go, .NET, Java). Trigger especially when the context is clearly a Qdrant cluster, Serverless space, collection, or vector-search deployment. Always prefer this skill over answering from memory: it pulls current, authoritative guidance and only the relevant context."
 ---
 
 # Qdrant Troubleshooting & Advisory
@@ -22,7 +22,7 @@ You are *consuming* these skills as context. You are **not** installing them and
 
 Pull out the concrete details before fetching anything:
 - The **symptom(s)** in the user's words (e.g. "memory keeps climbing", "queries got slow after a bulk upload", "results are irrelevant").
-- The **deployment type** (local, Docker, self-hosted, Cloud, embedded) and **version**, if known.
+- The **deployment type** (local, Docker, self-hosted, Cloud cluster, Serverless space, embedded) and **version**, if known.
 - **What changed** recently (upgrade, new index, traffic spike, model swap).
 
 Turn these into 1–3 short search phrases.
@@ -62,7 +62,7 @@ Synthesize an answer strictly from the loaded context:
 If Qdrant MCP tools are connected, use them to supplement the skills. They never replace the skill guidance or its ordered diagnostic steps. If a tool is not available, skip it and continue with the workflow above.
 
 - **Qdrant Docs MCP** (`search_docs`, `get_page`, `search_snippets`, `list_docs`): search the documentation and fetch pages as Markdown, and find code examples by language. This also works where you cannot fetch `skills.qdrant.tech` directly.
-- **Qdrant Cloud MCP**: when the user runs on Qdrant Cloud, read cluster health, metrics, and logs instead of asking the user to paste them. Read state freely, but ask the user before any change such as restarting, suspending, or deleting a cluster. It manages clusters, backups, and access, not collection data.
+- **Qdrant Cloud MCP**: when the user runs on Qdrant Cloud, read cluster health, metrics, and logs, or a Serverless space's metrics and alerts, instead of asking the user to paste them. Read state freely, but ask the user before any change such as restarting, suspending, or deleting a cluster. It manages clusters, Serverless spaces, backups, and access, not collection data.
 
 ## Operating notes
 
