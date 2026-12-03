@@ -38,7 +38,7 @@ Payload filtering and ranked text search are different things. Metadata (dates, 
 Use when: exact search returns good results but HNSW approximation misses them.
 
 - `hnsw_ef` controls ANN search breadth; increase it while recall is still climbing, stop at the lowest value that hits your recall target inside your latency budget [Search params](https://skills.qdrant.tech/md/documentation/ops-optimization/optimize/?s=fine-tuning-search-parameters) [Raise `hnsw_ef` only when recall is still climbing](https://skills.qdrant.tech/md/documentation/search-tuning/candidate-depth/?s=raise-hnsw-ef-only-when-recall-is-still-climbing)
-- Increase `ef_construct` (200+ for high quality) [HNSW config](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index)
+- Increase `ef_construct` (200+ for high quality). On 1.20.1 only, segments of 30k+ points are built with PiPNN by default, which ignores `ef_construct`: raise `m` instead, or upgrade to 1.20.2+ where the classic build is the default again [HNSW config](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index)
 - Increase `m` (16 default, 32 for high recall) [HNSW config](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index)
 - Enable oversampling + rescore with quantization [Search with quantization](https://skills.qdrant.tech/md/documentation/manage-data/quantization/?s=searching-with-quantization)
 - ACORN for filtered queries (v1.16+) [ACORN](https://skills.qdrant.tech/md/documentation/search/search/?s=acorn-search-algorithm)
