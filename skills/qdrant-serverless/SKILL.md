@@ -1,6 +1,6 @@
 ---
 name: qdrant-serverless
-description: "Guides building on Qdrant Serverless: choosing it over a dedicated cluster, designing a collection whose schema can't change after creation, precision tiers, delayed write visibility, rejected requests, cost limits, connecting and securing a space, and moving cluster collections into a space. Use when someone says 'Qdrant Serverless', 'serverless space', 'QdrantServerless client', 'which precision tier', 'add a payload index to my serverless collection', 'upserted points not showing up in search', 'serverless request rejected', 'spend limit reached', or 'move my cluster collection to Serverless'."
+description: "Guides building on Qdrant Serverless once it's chosen: designing a collection whose schema can't change after creation, precision tiers, delayed write visibility, rejected requests, cost limits, connecting and securing a space, and moving cluster collections into a space. Use when someone says 'Qdrant Serverless', 'serverless space', 'QdrantServerless client', 'which precision tier', 'add a payload index to my serverless collection', 'upserted points not showing up in search', 'serverless request rejected', 'spend limit reached', or 'move my cluster collection to Serverless'."
 ---
 
 # Building on Qdrant Serverless
