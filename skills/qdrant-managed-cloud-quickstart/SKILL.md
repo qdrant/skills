@@ -1,11 +1,11 @@
 ---
 name: qdrant-managed-cloud-quickstart
-description: "Getting a first Qdrant Managed Cloud cluster running and connected safely: Free, Standard, and Premium tiers, choices that can't be changed later, creating clusters from the Console or the qcloud CLI, Database API keys, ports and TLS, strict mode on new collections, Cloud Inference, and what to set before relying on a cluster. Use when someone says 'getting started with Qdrant Cloud', 'create a Qdrant Cloud cluster', 'is the free tier enough', 'do I need the Premium tier', 'create a cluster with qcloud', 'my free cluster was suspended', 'can't connect to Qdrant Cloud', 'which API key do I use', 'filter works locally but fails on Cloud', or 'Cloud Inference'."
+description: "Getting a first dedicated cluster in Qdrant Managed Cloud running and connected safely: Free, Standard, and Premium tiers, choices that can't be changed later, creating clusters from the Console or the qcloud CLI, Database API keys, ports and TLS, strict mode on new collections, Cloud Inference, and what to set before relying on a cluster. Use when someone says 'getting started with Qdrant Cloud', 'create a Qdrant Cloud cluster', 'is the free tier enough', 'do I need the Premium tier', 'create a cluster with qcloud', 'my free cluster was suspended', 'can't connect to Qdrant Cloud', 'which API key do I use', 'filter works locally but fails on Cloud', or 'Cloud Inference'."
 ---
 
 # Getting Started with Qdrant Cloud
 
-You've already chosen Qdrant Managed Cloud. If you're still deciding between Cloud, Hybrid Cloud, and self-hosting, use the [deployment options skill](../qdrant-deployment-options/SKILL.md). On Cloud, every request needs an API key over TLS, new collections run in strict mode, and free clusters are suspended when idle. Some cluster choices can't be undone later.
+You've already chosen a dedicated cluster in Qdrant Managed Cloud. If you're still deciding between a dedicated cluster and Serverless, or between Cloud, Hybrid Cloud, and self-hosting, use the [deployment options skill](../qdrant-deployment-options/SKILL.md). For a Serverless space, use the [Serverless skill](../qdrant-serverless/SKILL.md) instead. On Cloud, every request needs an API key over TLS, new collections run in strict mode, and free clusters are suspended when idle. Some cluster choices can't be undone later.
 
 ## Choosing and Creating a Cluster
 
@@ -40,7 +40,7 @@ Use when: the first request to the cluster fails, or an SDK reports an authentic
 
 Use when: retrieving or updating points by a filter is rejected on a Cloud collection.
 
-- New Cloud collections run in strict mode, which rejects retrieving or updating by a filter on a payload field without an index. Create a payload index for each filtered field rather than disabling strict mode; a Cloud collection can have up to 100 payload indexes [Cloud defaults](https://skills.qdrant.tech/md/documentation/cloud/configure-cluster/) [Payload index](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=payload-index)
+- New Cloud collections run in strict mode, which rejects retrieving or updating by a filter on a payload field without an index. Create a payload index for each filtered field rather than disabling strict mode; a Cloud collection can have up to 100 payload indexes. On a Serverless collection, an index can't be added after creation; see the [Serverless skill](../qdrant-serverless/SKILL.md) [Cloud defaults](https://skills.qdrant.tech/md/documentation/cloud/configure-cluster/) [Payload index](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=payload-index)
 
 ## Generating Embeddings on Qdrant Cloud
 

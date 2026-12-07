@@ -7,7 +7,9 @@ description: "Guides embedding model migration in Qdrant without downtime. Use w
 
 Vectors from different models are incompatible. You cannot mix old and new embeddings in the same vector space. On v1.18+, you can add or delete named vector fields on an existing collection — migration no longer always requires a new collection. On v1.17 or earlier, all named vectors must be defined at collection creation time.
 
-- Understand collection aliases before choosing a strategy [Collection aliases](https://skills.qdrant.tech/md/documentation/manage-data/collections/?s=collection-aliases)
+On Qdrant Serverless, none of the in-place paths below apply: a collection's schema can't change, and there are no aliases. Create a new collection with the new vectors, dual-write and backfill into it, then switch the collection name in the application and delete the old collection. Writes become searchable after a delay, so validate counts only once they settle [Not supported](https://skills.qdrant.tech/md/documentation/serverless/?s=not-supported)
+
+- On a dedicated cluster, understand collection aliases before choosing a strategy [Collection aliases](https://skills.qdrant.tech/md/documentation/manage-data/collections/?s=collection-aliases)
 
 
 ## Can I Avoid Re-embedding?
@@ -101,6 +103,7 @@ For 400GB+ datasets, expect days. For small datasets (<25MB), re-indexing from s
 ## What NOT to Do
 
 - Assume you can add named vectors to an existing collection on v1.17 or earlier servers; check your server version first
+- Plan an in-place vector add, a new payload index, or an alias swap on Serverless: none of them exist there
 - Delete old vectors or collections before validation, reader cutover, and the rollback observation period
 - Assume dual writes or `insert_only` alone resolve concurrent deletes and partial updates
 - Forget to update the query embedding model in your application code
