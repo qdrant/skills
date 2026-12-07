@@ -1,6 +1,6 @@
 ---
 name: qdrant-cloud-operations
-description: "Operating a running Qdrant Managed Cloud cluster: reading health, metrics, logs, and alerts, resizing, backups and restores, version updates, access audits, and which changes an agent may make unprompted. Use when someone says 'my Cloud cluster is unhealthy', 'cluster keeps restarting', 'check cluster health', 'is it safe to scale down', 'set up backups', 'restore a backup', 'upgrade my Cloud cluster', 'who has access to my account', or 'what can the Cloud MCP change'."
+description: "Operating a running Qdrant Managed Cloud cluster or Serverless space: reading health, metrics, logs, and alerts, resizing, backups and restores, version updates, access audits, and which changes an agent may make unprompted. Use when someone says 'my Cloud cluster is unhealthy', 'cluster keeps restarting', 'check cluster health', 'is my Serverless space healthy', 'is it safe to scale down', 'set up backups', 'restore a backup', 'upgrade my Cloud cluster', 'who has access to my account', or 'what can the Cloud MCP change'."
 ---
 
 # Operating a Qdrant Cloud Cluster
@@ -17,6 +17,15 @@ Use when: the user reports errors, restarts, or degraded search on a Cloud clust
 - Summary metrics are short-term averages, and a node that just restarted can show no data. Read missing values as unknown, not zero
 - `list_cluster_collections` lists collection names, which tells you what to check next in the Qdrant API. RAM above about 80%, or disk close to full, points to scaling; see the [vertical scaling skill](../../qdrant-scaling/scaling-data-volume/vertical-scaling/SKILL.md). The MCP can't see optimizer state, segments, or slow queries, so for those use the [monitoring debugging skill](../../qdrant-monitoring/debugging/SKILL.md)
 - `get_cluster_events` works only for Hybrid Cloud clusters [Monitor clusters](https://skills.qdrant.tech/md/documentation/cloud/cluster-monitoring/)
+
+## Checking a Serverless Space
+
+Use when: a Serverless space reports errors or slow searches, or the user wants its usage or alerts.
+
+- Check in this order: `get_space` for status and limits, `list_space_alerts` for what is firing, `get_space_summary_metrics` for per-collection points, storage, request rates, and latency, then `get_space_usage_metrics` for trends. The `qcloud` equivalents are `serverless space describe`, `serverless space alert list --state firing`, `serverless space metrics summary`, and `serverless space metrics usage` [Monitor a space](https://skills.qdrant.tech/md/documentation/serverless/monitoring/)
+- Spaces have no logs, and no size, version, or restart to change. Rejected requests usually come from a storage or spend limit or from the request itself; see the [Serverless skill](../../qdrant-serverless/SKILL.md). Limits and alert thresholds change with `qcloud serverless space update` or `update_space`, which counts as a change [Cost control and quotas](https://skills.qdrant.tech/md/documentation/serverless/spaces/?s=cost-control-and-quotas)
+- If the space's own metrics look normal while requests fail, check the Qdrant Cloud status page [Space health and platform health](https://skills.qdrant.tech/md/documentation/serverless/monitoring/?s=space-health-and-platform-health)
+- The Serverless docs list backups as not supported, even though the MCP and `qcloud` show space backup tools. Don't build a recovery plan on them [Not supported](https://skills.qdrant.tech/md/documentation/serverless/?s=not-supported)
 
 ## Resizing a Cluster
 
@@ -62,7 +71,8 @@ Use when: about to run anything other than a read.
 
 ## What NOT to Do
 
-- Change, restart, suspend, or delete a cluster without the user's explicit confirmation
+- Change, restart, suspend, or delete a cluster without the user's explicit confirmation, or change or delete a Serverless space without it
+- Promise space backups or restores: the Serverless docs list them as not supported
 - Scale down without running `get_cluster_downscale_risk` first
 - Restore a backup onto the live cluster when a new cluster would do
 - Treat empty tool results as proof the cluster is gone before checking the account
