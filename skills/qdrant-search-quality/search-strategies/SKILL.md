@@ -1,6 +1,6 @@
 ---
 name: qdrant-search-strategies
-description: "Guides Qdrant search strategy selection. Use when someone asks 'should I use hybrid search?', 'how to rerank?', 'results are not relevant', 'I don't get needed results from my dataset but they're there', 'retrieval quality is not good enough', 'results too similar', 'need diversity', 'MMR', 'relevance feedback', 'recommendation API', 'discovery API', 'sort search results by price', or 'missing keyword matches'"
+description: "Guides Qdrant search strategy selection. Use when someone asks 'should I use hybrid search?', 'how to rerank?', 'results are not relevant', 'I don't get needed results from my dataset but they're there', 'retrieval quality is not good enough', 'results too similar', 'need diversity', 'MMR', 'relevance feedback', 'recommendation API', 'discovery API', 'sort search results by price', 'how much should I boost popular products', 'filter or boost in-stock items', or 'missing keyword matches'"
 allowed-tools:
   - Read
   - Grep
@@ -66,6 +66,12 @@ Use when: results should be additionally ranked according to some business logic
 
 Check how to set up in [Score Boosting docs](https://skills.qdrant.tech/md/documentation/search/search-relevance/?s=score-boosting)
 
+Choosing boost weights is the hard part, not writing the formula [How to boost products in e-commerce search](https://skills.qdrant.tech/md/documentation/ecommerce-search/formula-query-boosting/):
+- Size every boost weight from the spread of candidate scores (rank 1 minus rank 100 on real queries), not as a raw number. The same raw weight that barely moves RRF-fused scores overrides similarity entirely on dense-only scores. Start at a small fraction of the spread and re-measure the spread after changing the embedding model, fusion method, or RRF `k` [Scale each weight](https://skills.qdrant.tech/md/documentation/ecommerce-search/formula-query-boosting/?s=scale-each-weight-to-your-score-spread)
+- Judge a boost by relevance on labeled queries (for example nDCG@10 with and without it), not by the business metric it targets: a boost always raises its own metric, even when the signal is unrelated to relevance [Boost signals that predict relevance](https://skills.qdrant.tech/md/documentation/ecommerce-search/formula-query-boosting/?s=boost-signals-that-predict-relevance)
+- Filter constraints where showing a violating item is a mistake (shipping, compliance, a range the user selected). Boost soft preferences (inferred price range, brand, in stock, recency). Put filters in the prefetches so the candidate pool already satisfies them [Filter or boost](https://skills.qdrant.tech/md/documentation/ecommerce-search/formula-query-boosting/?s=filter-hard-rules-and-boost-shopper-preferences)
+- Normalize long-tail signals such as review counts, and cap signals that can spike with `min`, so a few items do not dominate every query
+
 When the user wants relevant results sorted strictly by a payload field (for example "cheapest matching products first"), keep the vector search with its filter in a prefetch and use `order_by` as the main query [Sort results by a payload field](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=sort-results-by-a-payload-field).
 - `order_by` sorts only the prefetched candidates, so the prefetch `limit` decides which points can reach the top. Set it from how many relevant candidates should compete, not from the final `limit`.
 - `order_by` needs a range-capable payload index (`integer` or `float`) on the field. A formula query that ranks by the field (for example `-price`) gives the same order and also works without an index.
@@ -74,4 +80,6 @@ When the user wants relevant results sorted strictly by a payload field (for exa
 
 - Use hybrid search before verifying pure vector search quality (adds complexity, may mask model issues)
 - Sort the final top-k client-side by a payload field: it reorders only those few results. Sort a larger prefetch pool server-side with `order_by` instead
+- Raise a boost weight because the boosted business metric went up: check relevance on labeled queries first
+- Fetch a larger prefetch pool to fix a boost that hurts relevance: at modest weights a boost only reorders near-tied candidates, so lower the weight instead
 - Skip evaluation when adding relevance feedback: score the end-to-end pipeline to confirm it actually helps [Pipeline Output Quality](https://skills.qdrant.tech/md/documentation/search-evaluation/pipeline-output-quality/)
