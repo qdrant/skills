@@ -15,6 +15,8 @@ Qdrant has the following version compatibility rules [Upgrading Qdrant](https://
 
 For managing Qdrant version upgrades in Qdrant Cloud, you can use the [qcloud](https://github.com/qdrant/qcloud-cli) CLI tool. If the Qdrant Cloud MCP is connected, use `list_qdrant_releases` to see target versions and `get_cluster` to read the running version and status, and confirm the update with the user before calling `update_cluster`. See the [Cloud operations skill](../qdrant-cloud/operations/SKILL.md).
 
+Qdrant Serverless has no version to choose or upgrade: the platform manages it. Only the client SDK is yours to update.
+
 ## Pre-Upgrade Checklist
 
 1. Back up first: It's recommended to take a backup or snapshot before updating to allow for rollbacks. If the upgrade fails or you need to revert, you can restore the pre-upgrade snapshot. Qdrant Cloud applies data migrations during upgrades, so there's no live downgrade. [Snapshots](https://skills.qdrant.tech/md/documentation/snapshots/) [Cloud backups](https://skills.qdrant.tech/md/documentation/cloud/backups/)

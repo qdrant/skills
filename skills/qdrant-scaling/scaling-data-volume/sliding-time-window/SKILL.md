@@ -9,6 +9,8 @@ Use when only recent data needs fast search -- social media posts, news articles
 
 Three strategies: **shard rotation** (recommended), **collection rotation** (when per-period config differs), and **filter-and-delete** (simplest, for continuous cleanup).
 
+On Qdrant Serverless only collection rotation works: there are no shard keys, deletes by filter are rejected, and there are no aliases, so the application tracks which collections are current [Not supported](https://skills.qdrant.tech/md/documentation/serverless/?s=not-supported)
+
 
 ## Shard Rotation (Recommended)
 

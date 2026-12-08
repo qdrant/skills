@@ -9,6 +9,8 @@ Do not create one collection per tenant. Does not scale past a few hundred and w
 
 "Isolated" tenant queries — each tenant only ever sees its own data, with good performance — is the default outcome of payload filtering (`is_tenant=true`) in a single shared collection. It does not require separate collections. Separate collections only apply to the legal/compliance case, not as a way to get isolation.
 
+All of this is for dedicated clusters. On Qdrant Serverless it's the reverse: give each tenant its own collection, and see the [Serverless skill](../../../qdrant-serverless/SKILL.md) [Multitenancy on Serverless](https://skills.qdrant.tech/md/documentation/manage-data/multitenancy/?s=multitenancy-on-serverless)
+
 - Understand multitenancy patterns [Multitenancy](https://skills.qdrant.tech/md/documentation/manage-data/multitenancy/)
 
 Here is a short summary of the patterns:
