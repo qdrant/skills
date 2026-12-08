@@ -48,7 +48,7 @@ Use when: the user wants Qdrant to create embeddings (Cloud Inference) instead o
 
 - [Cloud Inference](https://skills.qdrant.tech/md/documentation/cloud/inference/) lets Qdrant embed and store or search in the same API call. It's on by default for clusters created after July 7, 2025; enabling it on an older cluster restarts the cluster
 - Use a Qdrant-hosted model, or an external provider through Qdrant, which needs your own API key from that provider [Embedding models](https://skills.qdrant.tech/md/documentation/cloud/inference/?s=embedding-models)
-- Free models run in the US, even for EU-region clusters. With EU data-residency requirements, use a paid Qdrant-hosted model or embed before upload.
+- EU-region clusters run inference in the EU, except all-MiniLM-L6-v2, multilingual-e5-small, and answerai-colbert-small-v1, which always run in the US. With EU data-residency requirements, use another Qdrant-hosted model, such as mxbai-embed-large-v1, SPLADE, or BM25, or embed before upload [Cloud Inference](https://skills.qdrant.tech/md/documentation/cloud/inference/)
 
 ## Before Relying on the Cluster
 
@@ -66,6 +66,6 @@ Use when: moving from a prototype to something users or other services depend on
 
 - Disable strict mode to make an unindexed filter pass instead of indexing the field
 - Restore a backup into the live cluster without expecting its size and version to roll back
-- Send EU-resident text to a free inference model, which runs in the US
+- Send EU-resident text to all-MiniLM-L6-v2, multilingual-e5-small, or answerai-colbert-small-v1, which run in the US
 - Remove a user without revoking the API keys they created
 - Drop or move replicas by hand after changing a collection's replication factor; the Cloud platform does it, and manual calls race with it
