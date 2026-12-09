@@ -27,7 +27,7 @@ Use when: results are irrelevant or missing expected matches and you need to iso
 - Target >95% `recall@k` in production. Exact search bad = model, data, or search pipeline problem. Exact good, approximate bad = tune HNSW.
 - Match the embedding model to your data: the context window should fit your chunk length with room for special tokens, the model must cover every language in your corpus, and its training domain should resemble yours (e.g. a code-trained model for code) [How to choose an embedding model](https://skills.qdrant.tech/md/documentation/search-design/choose-embedding-model/)
 - Make sure documents are properly chunked; splitting chunks mid-sentence alone can drop quality by 30-40%
-- Check if quantization degrades quality (compare with and without)
+- Check if quantization degrades quality: compare with and without, and with rescoring on and off, against exact float32 results on held-out queries [Validate quantization](https://skills.qdrant.tech/md/articles/vector-quantization-guide/?s=validate-on-your-collection)
 - Check if filters are too restrictive (then you might need to use ACORN)
 - If duplicate results from chunked documents, use Grouping API to deduplicate [Grouping](https://skills.qdrant.tech/md/documentation/search/search/?s=grouping-api)
 
