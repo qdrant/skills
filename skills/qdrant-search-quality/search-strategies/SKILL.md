@@ -66,6 +66,8 @@ Use when: results should be additionally ranked according to some business logic
 
 Check how to set up in [Score Boosting docs](https://skills.qdrant.tech/md/documentation/search/search-relevance/?s=score-boosting)
 
+- A formula query returns an error when a payload field it reads is missing on a candidate point. Set `defaults` for every payload field that is optional in your data (for example `published_at` or `popularity`).
+
 When the user wants relevant results sorted strictly by a payload field (for example "cheapest matching products first"), keep the vector search with its filter in a prefetch and use `order_by` as the main query [Sort results by a payload field](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=sort-results-by-a-payload-field).
 - `order_by` sorts only the prefetched candidates, so the prefetch `limit` decides which points can reach the top. Set it from how many relevant candidates should compete, not from the final `limit`.
 - `order_by` needs a range-capable payload index (`integer` or `float`) on the field. A formula query that ranks by the field (for example `-price`) gives the same order and also works without an index.
