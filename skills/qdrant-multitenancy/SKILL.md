@@ -9,7 +9,8 @@ description: "Guides tenant isolation architecture in Qdrant for multi-tenant or
 
 - The question to ask is: **how many tenants, and how unevenly sized are they?** That answer picks the isolation strategy.
 - Understand the three isolation levels before choosing: payload-based, shard-based and collection-based.
-- For almost everyone the right default is a single collection partitioned by payload, NOT a collection per tenant.
+- On a dedicated cluster, the right default for almost everyone is a single collection partitioned by payload, NOT a collection per tenant.
+- On Qdrant Serverless it's the reverse: give each tenant its own collection with the same configuration, and scope each tenant's API key to its collection. Everything below is for dedicated clusters; for Serverless, use the [Serverless skill](../qdrant-serverless/SKILL.md) [Multitenancy on Serverless](https://skills.qdrant.tech/md/documentation/manage-data/multitenancy/?s=multitenancy-on-serverless)
 
 ## Many Small Tenants (Default: Payload Partitioning)
 
@@ -59,4 +60,4 @@ Use when: data must be physically pinned to a location, e.g. regional compliance
 ## What NOT to Do
 - Treat a payload filter as your whole security model. In Qdrant, (unless you're using per-tenant collections), tenant isolation is payload-based. It is an application-layer responsibility, and the filter is only one small part of it.
 - Set `m=0` when your application also runs queries without a tenant filter (admin search, cross-tenant analytics), since those lose the global graph and get slower. Don't switch `m` on a live collection either: it drops the existing graph and forces a full reindex.
-- Recommend collection-per-tenant for thousands of tenants: per-collection overhead (memory, open file handles, cluster state) does not scale, while payload partitioning or tiered multitenancy does.
+- Recommend collection-per-tenant for thousands of tenants on a dedicated cluster: per-collection overhead (memory, open file handles, cluster state) does not scale, while payload partitioning or tiered multitenancy does. On Serverless, collection-per-tenant is the recommended pattern.

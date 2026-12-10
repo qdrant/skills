@@ -1,6 +1,6 @@
 ---
 name: qdrant-migration-tool
-description: "Guides use of the Qdrant Migration Tool CLI to move vectors, metadata, and sparse embeddings from another vector database into Qdrant. Use when someone asks 'how do I migrate from Pinecone/Weaviate/Milvus/Elasticsearch/OpenSearch/pgvector/s3/Azure/DynamoDB/Turbopuffer/Chroma/Redis/MongoDB/FAISS/Solr to Qdrant', 'move my vector database to Qdrant', 'is there a migration tool for Qdrant', 'my migration got interrupted, how do I resume it', 'migration is too slow', or 'collection wasn't created after migration'. Also use when picking migration batch size, deciding on `--net=host`, or verifying data after a migration."
+description: "Guides use of the Qdrant Migration Tool CLI to move vectors, metadata, and sparse embeddings from another vector database into Qdrant. Use when someone asks 'how do I migrate from Pinecone/Weaviate/Milvus/Elasticsearch/OpenSearch/pgvector/s3/Azure/DynamoDB/Turbopuffer/Chroma/Redis/MongoDB/FAISS/Solr to Qdrant', 'move my vector database to Qdrant', 'is there a migration tool for Qdrant', 'my migration got interrupted, how do I resume it', 'migration is too slow', or 'collection wasn't created after migration'. Also use when picking migration batch size, deciding on `--net=host`, copying a cluster collection into a Qdrant Serverless space with `--target.serverless`, splitting a collection into one collection per tenant, or verifying data after a migration."
 ---
 
 # Qdrant Migration Tool
@@ -15,6 +15,16 @@ Use when: starting a new migration and choosing the source-specific CLI subcomma
 - Weaviate, Redis, MongoDB, and Apache Solr do not auto-create the target collection; create it in Qdrant first with matching vector size and distance metric before running the migration. All other sources auto-create it.
 - Read the source's guide (linked from the same table) before running the migration: credentials and concept mapping (namespaces, indexes, metadata fields) are source-specific.
 - Source not listed? Point to the GitHub issue tracker rather than improvising a custom pipeline. [Open an issue](https://github.com/qdrant/migration/issues)
+
+## Migrating Into a Serverless Space
+
+Use when: the target is a Qdrant Serverless space, for example when moving a collection off a dedicated cluster.
+
+- Use the `qdrant` subcommand with the space endpoint as `--target.url` and add `--target.serverless`; the tool then connects over TLS on port 443 whatever the URL says. Check that each collection fits the space's quotas first [Migrate to Serverless](https://skills.qdrant.tech/md/documentation/serverless/migrate/) [Before you migrate](https://skills.qdrant.tech/md/documentation/serverless/migrate/?s=before-you-migrate)
+- A collection the tool creates keeps its vectors and payload indexes, but not HNSW, quantization, or shard settings: every vector gets the `High` precision tier. To choose tiers or a different index set, create the collection in the space first, and the tool copies only the points [Collection configuration](https://skills.qdrant.tech/md/documentation/serverless/migrate/?s=collection-configuration)
+- If the space rejects the payload indexes, for example because there are more than Serverless allows, rerun with `--target.ensure-payload-indexes=false`, or create the collection yourself with the indexes you need [Default configuration](https://skills.qdrant.tech/md/documentation/serverless/migrate/?s=default-configuration)
+- To give each tenant its own collection, put one `{field}` placeholder in `--target.collection`, naming a top-level payload field with a string or integer value. Tenants identified only by a shard key can't be split this way, and `--target.shard-key` flags don't work against a space [Migrate multitenant collections](https://skills.qdrant.tech/md/documentation/serverless/migrate/?s=migrate-multitenant-collections)
+- After a split the tool skips its point-count check, and Serverless applies writes in the background. Compare each tenant's count with a filtered count in the source once writes settle [After the migration](https://skills.qdrant.tech/md/documentation/serverless/migrate/?s=after-the-migration)
 
 ## Running Against Local Instances
 
@@ -55,3 +65,4 @@ Use when: the migration command finished and data needs to be trusted before cut
 - Connect over TLS to a source or target signed by a private or self-signed CA without mounting it via `SSL_CERT_FILE`; the migration fails on certificate verification instead of degrading gracefully, and `--skip-tls-verification` should be a deliberate override, not a default fix. 
 - Pass `--migration.restart` out of caution on a healthy resume; it discards saved progress and re-streams data that already migrated.
 - Treat a completed migration run as verified without running data integrity and search quality checks.
+- Count points in a Serverless target right after the run and treat a gap as data loss: writes there become visible after a delay
