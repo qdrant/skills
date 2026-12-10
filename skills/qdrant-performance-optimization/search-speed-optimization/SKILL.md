@@ -20,14 +20,15 @@ Use when: individual queries take too long regardless of load.
 ### Diagnostic steps:
 
 - Read the slow request log (v1.16+, always on, per node) to find the slowest unique operations over 50 ms [Slow request log](https://skills.qdrant.tech/md/documentation/ops-monitoring/slow-request-log/)
-- Check if second run of the same request is significantly faster (indicates memory pressure)
-- Try the same query with `with_payload: false` and `with_vectors: false` to see if payload retrieval is the bottleneck
+- Check if second run of the same request is significantly faster (indicates memory pressure: the working set no longer fits in RAM, so keep quantized vectors in RAM, see the fixes below)
+- Try the same query with `with_payload: false` and `with_vectors: false` to see if payload retrieval is the bottleneck. If it is much faster, return less payload (see the fixes below)
 - If request uses filters, try to remove them one by one to identify if a specific filter condition is the bottleneck
 
 ### Common fixes:
 
 - Tune HNSW parameters: [Fine-tuning search](https://skills.qdrant.tech/md/documentation/ops-optimization/optimize/?s=fine-tuning-search-parameters)
-- Enable in-memory quantization: [Scalar quantization](https://skills.qdrant.tech/md/documentation/manage-data/quantization/?s=scalar-quantization)
+- Enable in-memory quantization and keep the quantized vectors in RAM (`memory: pinned` on 1.19 or newer, `always_ram: true` on 1.18 or older) so the working set fits: [Scalar quantization](https://skills.qdrant.tech/md/documentation/manage-data/quantization/?s=scalar-quantization)
+- Return less payload per hit: request only the fields the client needs with `with_payload` (a list of fields, or include/exclude), leave `with_vectors` off unless needed, and keep large blobs outside Qdrant. Payload is read for every returned point, so a lot of metadata per hit adds latency, especially when payload isn't held in RAM
 - On v1.19+, store vectors as `datatype: turbo4` (4-bit, about 8x smaller) to cut disk reads. Lossy: the originals are no longer full precision, so check recall. Set it when creating the collection or adding a new named vector, so existing data must be re-ingested [turbo4](https://skills.qdrant.tech/md/documentation/manage-data/vectors/?s=turbo4)
 - Reduce Vector Dimensionality with Matryoshka Models: [Matryoshka Models](https://skills.qdrant.tech/md/documentation/inference/matryoshka-models/?s=reduce-vector-dimensionality-with-matryoshka-models)
 - Use oversampling + rescore for high-dimensional vectors [Search with quantization](https://skills.qdrant.tech/md/documentation/manage-data/quantization/?s=searching-with-quantization)
