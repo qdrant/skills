@@ -7,6 +7,8 @@ description: "Diagnoses and guides Qdrant horizontal scaling decisions. Use when
 
 Vertical first: simpler operations, no network overhead, good up to ~100M vectors per node depending on dimensions and quantization. Horizontal when: data exceeds single node capacity, need fault tolerance, need to isolate tenants, or IOPS-bound (more nodes = more independent IOPS).
 
+This applies to dedicated clusters. Qdrant Serverless has no nodes, shards, or replicas; see the [Serverless skill](../../../qdrant-serverless/SKILL.md).
+
 ## Most basic distributed configuration
 
 - 3 nodes with `replication_factor: 2` for zero-downtime scaling, and at least 2 shards per node (6 shards) so you can add nodes later without resharding [Sharding](https://skills.qdrant.tech/md/documentation/scaling/distributed_deployment/?s=sharding)

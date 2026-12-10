@@ -15,6 +15,8 @@ Sizing provisions RAM, disk, CPU, GPU, and node count for a workload before it r
 
 Before sizing, collect these workload requirements and state explicit assumptions for any that are unknown. Size for the point count expected 12 months out, not today's count, so the deployment does not become undersized shortly after launch.
 
+On Qdrant Serverless there is nothing to size: the platform provisions capacity. Check the workload against the space's quotas and storage limits instead, with the [Serverless skill](../qdrant-serverless/SKILL.md) [Quotas and limits](https://skills.qdrant.tech/md/documentation/serverless/quotas-and-limits/)
+
 ## Sizing RAM and Disk
 
 Use when: someone asks how much RAM or disk they need, how much data should be kept in RAM, how to size memory for a given workload, or how much capacity they will need as their data grows.

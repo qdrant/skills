@@ -11,6 +11,7 @@ allowed-tools:
 
 Route first, then answer. Match the user's symptom in the table, `Read` that file, and answer from it.
 Do not answer from this page alone: it contains routing only, not the guidance. If two rows match, read both.
+These skills are for dedicated clusters. Qdrant Serverless has no nodes, shards, or replicas to scale; for a Serverless space, read the [Serverless skill](../qdrant-serverless/SKILL.md) instead.
 
 | The user says | Read |
 |---|---|
