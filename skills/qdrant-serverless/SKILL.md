@@ -34,7 +34,7 @@ Use when: a search right after an upsert misses the point or returns its old ver
 
 - Writes are queued, applied in the background, and picked up by search workers later. A miss right after a write is expected, not a failed write [Delayed update visibility](https://skills.qdrant.tech/md/documentation/serverless/?s=delayed-update-visibility)
 - Set `wait=true` when the next step needs the point searchable, and always set `wait` explicitly: defaults differ by client, and the Python Serverless client defaults to `false` while the Python cluster client defaults to `true` [Updates](https://skills.qdrant.tech/md/documentation/interfaces/?s=updates)
-- Under heavy writes, new points stay hidden until they're indexed, even with `wait=true`. Design the application to tolerate the lag instead of reading back every write [Delayed update visibility](https://skills.qdrant.tech/md/documentation/serverless/?s=delayed-update-visibility)
+- Under heavy writes, new points stay hidden until they're indexed. A `wait=true` write that adds such points waits, then returns the status `wait_timeout`, or a timeout error if no `timeout` is set. The write is stored either way: don't retry it as failed [Delayed update visibility](https://skills.qdrant.tech/md/documentation/serverless/?s=delayed-update-visibility) [Updates](https://skills.qdrant.tech/md/documentation/interfaces/?s=updates)
 - A missing point count on a new collection, or a stale one, is normal [With the API](https://skills.qdrant.tech/md/documentation/serverless/collections/?s=with-the-api)
 
 
@@ -43,9 +43,9 @@ Use when: a search right after an upsert misses the point or returns its old ver
 Use when: a write or search fails on Serverless, especially one that works on a cluster.
 
 - Update and delete by filter are rejected. Find the point IDs first, then update or delete by ID [Update and delete by filter](https://skills.qdrant.tech/md/documentation/interfaces/?s=update-and-delete-by-filter)
-- Searches that would scan the whole collection are rejected: a filter on a field with no compatible payload index, or `exact=true`. The fix is a new collection with the index, not a query flag [Search limits](https://skills.qdrant.tech/md/documentation/serverless/quotas-and-limits/?s=search-limits)
+- Searches that would scan the whole collection are rejected: a filter on a field with no compatible payload index, or `exact=true` except when rescoring prefetch results. The fix is a new collection with the index, not a query flag [Exact search and unindexed filters](https://skills.qdrant.tech/md/documentation/interfaces/?s=exact-search-and-unindexed-filters)
 - Requests, payloads, results, prefetches, and filters have hard caps. Check them before sizing batches or nesting queries [Quotas and limits](https://skills.qdrant.tech/md/documentation/serverless/quotas-and-limits/)
-- Writes rejected while searches work: a collection reached Max Storage per Collection (2 GiB on a new space) or the space reached its storage limit. Reads and writes rejected, deletes included: the monthly spend limit blocks until the month ends in UTC, unless the user raises it [Cost control and quotas](https://skills.qdrant.tech/md/documentation/serverless/spaces/?s=cost-control-and-quotas)
+- Writes rejected while searches work: a collection reached Max Storage per Collection (2 GiB on a new space) or the space reached its storage limit. Reads and writes rejected, deletes included: the monthly spend limit is set to block and was reached, so the space stays blocked until the month ends in UTC, unless the user raises the limit or switches it to alert only. For what a space costs, link the pricing docs instead of quoting rates [Cost control and quotas](https://skills.qdrant.tech/md/documentation/serverless/spaces/?s=cost-control-and-quotas) [What you pay for](https://skills.qdrant.tech/md/documentation/serverless/architecture/?s=what-you-pay-for)
 - Requests from one machine rejected: check the space's allowed IP ranges. The Console's Collections and Points tabs also need the user's own IP on the list [Allowed IP ranges](https://skills.qdrant.tech/md/documentation/serverless/security/?s=allowed-ip-ranges)
 - Errors rise while the space's own metrics look normal: check the Qdrant Cloud status page [Space health and platform health](https://skills.qdrant.tech/md/documentation/serverless/monitoring/?s=space-health-and-platform-health)
 
@@ -74,7 +74,7 @@ Use when: migrating data from a dedicated cluster into a space.
 - Create a collection before its schema is final, expecting to add a vector or payload index later
 - Leave a filtered field without a payload index: the search is rejected, and the index can't be added later
 - Put many tenants in one shared collection, the cluster default: give each tenant its own collection
-- Treat a missing point right after an upsert, or a missing point count, as a failed write
+- Treat a missing point right after an upsert, a missing point count, or a `wait_timeout` as a failed write and retry it
 - Rely on a client's default `wait`: it differs between clients, and between cluster and Serverless clients
 - Port cluster code that uses update or delete by filter, lookups, aliases, or snapshots without replacing those calls
 - Promise backups or snapshots: Serverless doesn't support them [Not supported](https://skills.qdrant.tech/md/documentation/serverless/?s=not-supported)
