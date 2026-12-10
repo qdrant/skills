@@ -54,7 +54,7 @@ Use when: a write or search fails on Serverless, especially one that works on a 
 
 Use when: connecting an application to a space, or handing out access.
 
-- Use the Serverless client, not the cluster client: `QdrantServerless` in Python and Rust, the `serverless` package in Go, `QdrantServerlessClient` in Java and .NET. Queries carry over unchanged, collection management doesn't. Connect over HTTPS on port 443, with no separate REST and gRPC ports. The docs list no JavaScript or TypeScript Serverless client [Connect to a space](https://skills.qdrant.tech/md/documentation/serverless/connect/)
+- Use the Serverless client, not the cluster client: `QdrantServerless` in Python and Rust, the `serverless` package in Go, `QdrantServerlessClient` in Java and .NET, and a Serverless client in TypeScript too. Queries carry over unchanged, collection management doesn't. Connect over HTTPS on port 443, with no separate REST and gRPC ports [Connect to a space](https://skills.qdrant.tech/md/documentation/serverless/connect/)
 - Give each application its own space API key with the narrowest scope: collection access where possible, read-only for query-only apps, metrics-only for a Prometheus scraper of `/sys_metrics` [Space API keys](https://skills.qdrant.tech/md/documentation/serverless/security/?s=space-api-keys)
 - To create spaces, keys, and limits from scripts or an agent, use `qcloud serverless` or the Qdrant Cloud MCP; see the [Cloud skill](../qdrant-cloud/SKILL.md) [Manage spaces](https://skills.qdrant.tech/md/documentation/serverless/spaces/)
 
