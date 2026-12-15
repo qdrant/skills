@@ -33,7 +33,7 @@ A top-2000 query is still much heavier than a top-10 query after subsampling, be
 - Fetching payloads and vectors for every returned point (hydration)
 - Serializing and transferring all of the returned points to the client
 
-To reduce that cost, shrink what is returned: lower `limit`, set `with_payload: false` and `with_vectors: false` or select only the fields needed, and paginate or use scroll instead of one very large query.
+To reduce that cost, shrink what is returned: lower `limit`, set `with_payload: false` and `with_vectors: false` or select only the fields needed, and paginate with `offset` (or fetch one larger batch and paginate client-side) instead of one very large query. Scroll is not a substitute here: it has no query vector and returns points unranked, so it drops the similarity ranking a search query provides.
 
 ## What NOT to Do
 

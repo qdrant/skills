@@ -15,7 +15,7 @@ Qdrant does NOT build HNSW indexes immediately. Small segments use brute-force u
 Use when: the upload finished but search is slow or inconsistent for minutes or hours, for example while the optimizer is still catching up.
 
 - This is expected, not a bug or a misconfiguration. Segments below `indexing_threshold_kb` have no HNSW graph and are searched by brute force, and segments that just crossed it are queued for the optimizer, so some segments are indexed and others are not. Latency evens out once the optimizer finishes.
-- Confirm it is progress and not a failure: check the optimization status and wait for `optimizer_status` to return to `ok` and for the indexed point count to approach the total [Optimization monitoring](https://skills.qdrant.tech/md/documentation/ops-optimization/optimizer/?s=optimization-monitoring)
+- Confirm it is progress and not a failure: `optimizer_status` only reports errors and stays `ok` the whole time optimization runs, so it is not the progress signal. Wait for the collection's `status` to go from `yellow` to `green` and for the indexed point count to approach the total [Collection info](https://skills.qdrant.tech/md/documentation/manage-data/collections/?s=collection-info)
 - Tell the user how long it should last: large merges and HNSW rebuilds legitimately take hours on big datasets (see below), so judge it by optimizer progress, not wall-clock time.
 
 
