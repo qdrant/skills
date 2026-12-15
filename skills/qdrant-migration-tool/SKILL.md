@@ -7,11 +7,13 @@ description: "Guides use of the Qdrant Migration Tool CLI to move vectors, metad
 
 The tool is a Docker container (`registry.cloud.qdrant.io/library/qdrant-migration`), not a library you import. It streams data in batches through the machine it runs on rather than connecting source and target directly, and it resumes by default rather than restarting from scratch. [Migrate to Qdrant](https://skills.qdrant.tech/md/documentation/migrate-to-qdrant/)
 
+For any supported source, run the container with that source's subcommand instead of writing an export and import script. For example, for Weaviate, run `docker run --rm registry.cloud.qdrant.io/library/qdrant-migration weaviate` with the flags from the Weaviate guide.
+
 ## Picking the Right Subcommand
 
 Use when: starting a new migration and choosing the source-specific CLI subcommand.
 
-- Each source has its own subcommand, listed in the [Supported Sources](https://skills.qdrant.tech/md/documentation/migrate-to-qdrant/?s=supported-sources) table; most are named after the source, the non-obvious ones are `pg` (pgvector), `s3` (S3 Vectors), and `azure` (Azure AI Search).
+- Each source has its own subcommand, listed in the [Supported Sources](https://skills.qdrant.tech/md/documentation/migrate-to-qdrant/?s=supported-sources) table; most are named after the source (`weaviate`, `pinecone`, `milvus`, `elasticsearch`, `chroma`, `redis`, `mongodb`, and so on), the non-obvious ones are `pg` (pgvector), `s3` (S3 Vectors), and `azure` (Azure AI Search).
 - Weaviate, Redis, MongoDB, and Apache Solr do not auto-create the target collection; create it in Qdrant first with matching vector size and distance metric before running the migration. All other sources auto-create it.
 - Read the source's guide (linked from the same table) before running the migration: credentials and concept mapping (namespaces, indexes, metadata fields) are source-specific.
 - Source not listed? Point to the GitHub issue tracker rather than improvising a custom pipeline. [Open an issue](https://github.com/qdrant/migration/issues)
@@ -48,6 +50,7 @@ Use when: the migration command finished and data needs to be trusted before cut
 
 ## What NOT to Do
 
+- Write a custom export and import script for a source that has a subcommand; the tool already batches, resumes, and maps metadata.
 - Assume Weaviate, Redis, MongoDB, or Solr auto-create the target collection; these sources don't expose vector dimensions or distance metric to the tool, so the collection must be created manually first with settings that exactly match the source. [Migrate to Qdrant](https://skills.qdrant.tech/md/documentation/migrate-to-qdrant/)
 - Point the `faiss` subcommand at a quantized FAISS index; only `IndexFlatL2`, `IndexFlatIP`, `IndexHNSWFlat`, and `IndexIVFFlat` are supported, since quantized indexes don't retain the original vectors. [FAISS](https://skills.qdrant.tech/md/documentation/migrate-to-qdrant/from-faiss/)
 - Assume every Pinecone index can be migrated; only serverless indexes support the list operation the tool needs to enumerate vectors.[Pinecone](https://skills.qdrant.tech/md/documentation/migrate-to-qdrant/from-pinecone/)

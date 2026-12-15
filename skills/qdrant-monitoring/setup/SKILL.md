@@ -44,6 +44,7 @@ Use when: setting up alerts for production or Hybrid Cloud deployments.
 - If the Cloud MCP is connected, `list_cluster_alerts` shows which of those Cloud alerts are firing now, most recent first [Cloud alerts](https://skills.qdrant.tech/md/documentation/cloud/cluster-alerts/)
 - Use AlertmanagerConfig to route alerts to Slack, PagerDuty, or other targets based on labels
 - At minimum, alert on: optimizer errors, node not ready, replication factor below target, disk usage >80%
+- For memory, alert on resident memory, never on page cache: page cache is supposed to fill available RAM, so a high value is normal
 
 
 ## Log Centralization and Audit Logging
