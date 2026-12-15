@@ -31,7 +31,7 @@ RAM is the most critical resource for latency. If working set exceeds available 
 
 More RAM and faster CPU directly reduce latency. See [Vertical Scaling](../scaling-data-volume/vertical-scaling/SKILL.md) for node sizing guidelines.
 
-Adding nodes or replicas raises throughput, not single-query latency. A p99 that has crept up while traffic is flat is tuning work, not an incident and not a reason to scale out.
+Replicas add throughput, not single-query latency. When p99 rises with flat traffic, check memory pressure and optimizer state first.
 
 
 ## What NOT to Do
