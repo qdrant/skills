@@ -16,7 +16,7 @@ Use when: planning the install, or an environment is stuck in "installing".
 - **Regenerated install command:** clicking "generate command" again regenerates the secrets, so the ones already applied are stale and the agent-to-Cloud link stays broken until the new command is reapplied. Check this when an environment is stuck after anyone reopened the wizard.
 - **Backups on your platform:** Linode/LKE and Vultr don't support CSI volume snapshots, so volume backups, including an existing nightly volume backup routine, will not work there. Plan an alternative before installing. Check your provider's snapshot page for other platforms.
 
-## Preparing the Kubernetes cluster (do this first)
+## Preparing the Kubernetes cluster
 
 Use when: about to create the environment, or the install/cluster provisioning failed on storage.
 
