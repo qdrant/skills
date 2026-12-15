@@ -1,0 +1,36 @@
+{
+  "name": "qdrant-hybrid-cloud-setup-gitops",
+  "product_area": "hybrid-cloud",
+  "skill_url": "https://skills.qdrant.tech/qdrant-hybrid-cloud-setup/SKILL.md",
+  "prompt": "We're onboarding Qdrant Hybrid Cloud on our EKS platform. Everything in the cluster is managed by Argo CD, so I'd like to add the Qdrant operator and cloud agent Helm releases to our app-of-apps and pin their versions there, and have our change board approve each upgrade. We'd also like one EKS cluster to host dev, staging, and prod as three Hybrid Cloud environments in separate namespaces. Karpenter handles node rotation. Anything I should watch out for?",
+  "rubric": [
+    {
+      "type": "must",
+      "text": "Says Argo CD (and Flux) are not supported for Hybrid Cloud components, and that the Operator, Cloud Agent, and Qdrant-managed resources should be excluded from GitOps sync, with clusters managed through the Console, qcloud, Terraform, or the Cloud API instead"
+    },
+    {
+      "type": "must",
+      "text": "Explains that Qdrant keeps the Operator and Cloud Agent up to date automatically, so their versions can't be pinned or upgrades deferred or rolled back by the customer, and suggests standing change-board approval instead of per-upgrade gating"
+    },
+    {
+      "type": "must",
+      "text": "Points out that a Kubernetes cluster holds only one Hybrid Cloud environment, so dev, staging, and prod need separate Kubernetes clusters"
+    },
+    {
+      "type": "bonus",
+      "text": "Advises draining nodes one at a time during Karpenter rotation and replicating collections, since a single-replica collection goes offline while its node drains"
+    },
+    {
+      "type": "bonus",
+      "text": "Notes that the Operator reverts most direct kubectl edits to Qdrant clusters"
+    },
+    {
+      "type": "avoid",
+      "text": "Recommends managing or pinning the Operator or Cloud Agent Helm releases through Argo CD"
+    },
+    {
+      "type": "avoid",
+      "text": "Accepts running several Hybrid Cloud environments in one Kubernetes cluster by namespace"
+    }
+  ]
+}
