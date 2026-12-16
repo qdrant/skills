@@ -34,6 +34,7 @@ Use when: you want managed infrastructure with rolling updates (zero-downtime on
 - Qdrant Cloud handles upgrades, scaling, backups, and monitoring [Qdrant Cloud](https://skills.qdrant.tech/md/documentation/cloud-quickstart/)
 - Chose Qdrant Cloud? See the [Managed Cloud quickstart skill](../qdrant-managed-cloud-quickstart/SKILL.md) to create and connect your first cluster.
 - Hybrid Cloud: the same managed control plane, deployed on your own infrastructure/VPC. Use this when data residency or compliance requirements rule out Qdrant Cloud but you still don't want to operate clusters yourself [Hybrid Cloud](https://skills.qdrant.tech/md/documentation/hybrid-cloud/)
+- Hybrid Cloud means your team runs Kubernetes and owns availability. Need full isolation or air-gapping with no Console? That's Private Cloud. Compare all four options in [Vector Search on Kubernetes with Hybrid Cloud](https://skills.qdrant.tech/md/documentation/deploy-and-scale/kubernetes-hybrid-cloud/?s=choose-a-deployment-for-your-data-requirement)
 - Supports multi-version upgrades automatically
 - Provides features not available in self-hosted: `/sys_metrics`, managed resharding, pre-configured alerts
 

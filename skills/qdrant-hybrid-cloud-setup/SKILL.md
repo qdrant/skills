@@ -30,8 +30,9 @@ Use when: about to create the environment, or the install/cluster provisioning f
 
 Use when: running the install wizard in the Cloud Console.
 
+- Each Kubernetes cluster holds one Hybrid Cloud environment, so separate dev, staging, and prod environments need separate Kubernetes clusters. Decide this before onboarding [Checklist](https://skills.qdrant.tech/md/documentation/deploy-and-scale/kubernetes-hybrid-cloud/?s=go-through-the-checklist-with-your-platform-team).
 - The **Kubernetes namespace is permanent**: it's the one choice you can't change later. Everything else (node selectors, tolerations, registry URLs, proxy) is editable after creation, so don't over-think them now.
-- The wizard's install command is for the initial install only; update the agent and operator from the Console afterward [Generate installation command](https://skills.qdrant.tech/md/documentation/hybrid-cloud/hybrid-cloud-setup/?s=generate-installation-command).
+- The wizard's install command is for the initial install only [Generate installation command](https://skills.qdrant.tech/md/documentation/hybrid-cloud/hybrid-cloud-setup/?s=generate-installation-command). After that, Qdrant updates the agent and operator automatically, and their updates can't be deferred or rolled back, so get standing change-board approval rather than gating each update [Assign an owner](https://skills.qdrant.tech/md/documentation/deploy-and-scale/kubernetes-hybrid-cloud/?s=assign-an-owner-to-every-operations-job).
 - Advanced operator behavior (pod scheduling, security context, ingress, networking, and snapshot management) is tuned in the operator configuration at the environment level, and can be changed after install [Operator configuration](https://skills.qdrant.tech/md/documentation/hybrid-cloud/operator-configuration/).
 - Air-gapped or registry-restricted? See "Check These First" for mirroring images and charts.
 
@@ -51,6 +52,12 @@ Use when: apps outside the Kubernetes cluster need to reach Qdrant, or asked abo
 - Internal node-to-node gRPC uses port 6335 and is never protected by API key or TLS. It must never be publicly reachable; Hybrid Cloud ships a NetworkPolicy restricting it, so don't loosen that.
 - TLS: offload at the ingress/LB, or terminate in Qdrant via a TLS secret. Don't do both by accident.
 
+## Running it alongside your own tooling
+
+Use when: the platform team uses GitOps (Argo CD, Flux), edits resources with `kubectl` or `helm`, drains nodes, or is preparing the install for a security review.
+
+- For GitOps exclusions, node drains, ownership of each operations job, what data reaches Qdrant Cloud, and the answers a security review asks for, use the planning guide [Vector Search on Kubernetes with Hybrid Cloud](https://skills.qdrant.tech/md/documentation/deploy-and-scale/kubernetes-hybrid-cloud/).
+
 ## Logging
 
 Use when: setting log levels or wiring cluster logs into your stack. (For metrics/Prometheus/Grafana, use the `qdrant-monitoring` skill instead.)
@@ -66,5 +73,6 @@ Use when: setting log levels or wiring cluster logs into your stack. (For metric
 - Debug a stuck "installing" environment by recreating it or blaming the pods before checking egress to port 443 and the proxy.
 - Expose a cluster via LoadBalancer/Ingress without setting an API key, or leave port 6335 publicly reachable.
 - Regenerate the install command (or rotate secrets) and forget to reapply it: the agent-to-Cloud link breaks silently until you do.
+- Let Argo CD or Flux sync the Operator, Cloud Agent, or Qdrant-managed resources, or change their Helm releases by hand: Qdrant's controller and the Operator revert or fight those changes.
 - Tell a security reviewer that Hybrid Cloud access is limited to its namespace: the components also hold cluster-wide permissions, listed in the [Hybrid Cloud overview](https://skills.qdrant.tech/md/documentation/hybrid-cloud/).
 - Delete a Hybrid Cloud environment before deleting its clusters: tear down clusters first, then the environment, then run the cleanup script, or you'll strand resources in the cluster.
