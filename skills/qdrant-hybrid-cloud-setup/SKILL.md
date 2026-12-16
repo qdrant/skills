@@ -25,7 +25,6 @@ Use when: about to create the environment, or the install/cluster provisioning f
 - Any standards-compliant Kubernetes works; check the [Deployment Platforms](https://skills.qdrant.tech/md/documentation/hybrid-cloud/platform-deployment-options/) page for your managed provider's setup guidance.
 - Prefer your provider's recommended instance and disk types (e.g. gp3 on EKS, Premium SSD v2 on AKS) before committing.
 - You need `cluster-admin` plus `kubectl` and `helm` configured against the target cluster.
-- Security or platform team reviewing the install? The components act only in the chosen namespace, but the Operator, Cloud Agent, and Prometheus Agent also hold cluster-wide permissions (the Cloud Agent manages CRDs, ClusterRoles, and bindings). Point reviewers to the documented list, and on environments onboarded before September 2026 audit the actual bindings, which may be broader [Hybrid Cloud overview](https://skills.qdrant.tech/md/documentation/hybrid-cloud/).
 
 ## Creating the environment
 
@@ -67,5 +66,5 @@ Use when: setting log levels or wiring cluster logs into your stack. (For metric
 - Debug a stuck "installing" environment by recreating it or blaming the pods before checking egress to port 443 and the proxy.
 - Expose a cluster via LoadBalancer/Ingress without setting an API key, or leave port 6335 publicly reachable.
 - Regenerate the install command (or rotate secrets) and forget to reapply it: the agent-to-Cloud link breaks silently until you do.
-- Tell a security reviewer that Hybrid Cloud access is limited to its namespace: the components hold cluster-wide RBAC permissions as well.
+- Tell a security reviewer that Hybrid Cloud access is limited to its namespace: the components also hold cluster-wide permissions, listed in the [Hybrid Cloud overview](https://skills.qdrant.tech/md/documentation/hybrid-cloud/).
 - Delete a Hybrid Cloud environment before deleting its clusters: tear down clusters first, then the environment, then run the cleanup script, or you'll strand resources in the cluster.
