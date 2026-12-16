@@ -15,6 +15,7 @@ Use when: optimizer running for hours, not finishing, or showing errors.
 - Use the `/collections/{collection_name}/optimizations` endpoint (v1.17+) to see queued and running optimizations and their progress; add `?with=queued,completed,idle_segments` for the full lists [Optimization monitoring](https://skills.qdrant.tech/md/documentation/ops-optimization/optimizer/?s=optimization-monitoring)
 - Web UI has an Optimizations tab with timeline view and per-task duration metrics [Web UI](https://skills.qdrant.tech/md/documentation/ops-optimization/optimizer/?s=web-ui)
 - If `optimizer_status` shows an error in collection info, check logs for disk full or corrupted segments
+- Do not change collection or optimizer config while the optimizer is running: it triggers cascading re-optimizations. Wait until it is idle
 - Large merges and HNSW rebuilds legitimately take hours on big datasets. Check progress before assuming it's stuck.
 
 

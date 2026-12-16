@@ -18,5 +18,7 @@ jobs:
       - name: Check links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --verbose --no-progress '**/*.md'
+          # Auth walls (401), bot protection (403), rate limits (429), outages (503)
+          # and LinkedIn (999) aren't broken links.
+          args: --verbose --no-progress --accept 100..=103,200..=299,401,403,429,503,999 '**/*.md'
           fail: true

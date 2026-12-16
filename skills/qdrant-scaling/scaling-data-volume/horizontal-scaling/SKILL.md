@@ -28,6 +28,7 @@ Use when: raising or lowering `replication_factor` on an existing collection, or
 Shards are the unit of data distribution. 
 More shards allows more nodes and better distribution, but adds overhead. Fewer shards reduces overhead but limits horizontal scaling.
 
+Pick a shard count that is a multiple of the node count, so every node holds the same number of shards.
 For cluster of 3-6 nodes the recommended shard count is 6-12. 
 This allows for 2-4 shards per node, which balances distribution and overhead. 
 

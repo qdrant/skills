@@ -24,9 +24,9 @@ Use when: the user wants to scale a Cloud cluster up or down.
 
 - Before scaling down, call `get_cluster_downscale_risk` with the target package ID (from `list_packages`). It changes nothing and checks against current measurements, so call it again if load has moved
 - Scale with `update_cluster` or `qcloud cluster scale`. Reducing RAM is always allowed, even when the data no longer fits and the cluster can run out of memory [Cluster scaling](https://skills.qdrant.tech/md/documentation/cloud/cluster-scaling/)
-- Lowering disk replaces nodes one at a time without downtime, but it takes a while and adds disk I/O load [Scaling down disk](https://skills.qdrant.tech/md/documentation/cloud/cluster-scaling/?s=scaling-down-disk-space)
+- Lowering disk replaces nodes one at a time without downtime, but it takes a while and adds disk I/O load. That applies to the disk change alone: a RAM or CPU change in the same request still restarts every node unless a collection has a replication factor of 2 or higher [Scaling down disk](https://skills.qdrant.tech/md/documentation/cloud/cluster-scaling/?s=scaling-down-disk-space)
 - Per `qcloud cluster scale --help`, lowering disk deletes the cluster's local snapshots, so have the user copy any they need first. It needs Qdrant 1.19.2 or newer, and `qcloud` refuses it without `--allow-disk-decrease`, even with `--force`. The MCP equivalent is `allowAdditionalDiskDecrease` on `update_cluster`
-- Changing CPU or RAM restarts the nodes. Increasing only the disk, or changing the disk speed tier, restarts nothing. With at least one collection at a replication factor of 2 or higher the restart is rolling and the replicated collections stay available. If every collection is at 1, all nodes restart at the same time and the cluster is briefly down. Check the replication factors, and take a backup, before starting [Restarts and downtime](https://skills.qdrant.tech/md/documentation/cloud/configure-cluster/?s=restarts-and-downtime)
+- Changing CPU or RAM restarts the nodes. Increasing only the disk, or changing the disk speed tier, restarts nothing. With at least one collection at a replication factor of 2 or higher the restart is rolling and the replicated collections stay available. If every collection is at 1, all nodes restart at the same time and the cluster is briefly down. Check the replication factors, and take a backup, before starting. Raising a collection's replication factor to 2 is a way to get rolling restarts, but it roughly doubles the data each node holds, so check that the data still fits the target size before offering it [Restarts and downtime](https://skills.qdrant.tech/md/documentation/cloud/configure-cluster/?s=restarts-and-downtime)
 
 ## Backups and Restores
 
@@ -54,7 +54,7 @@ Use when: the user asks who can reach the account or a cluster.
 
 Use when: about to run anything other than a read.
 
-- Read freely. For every change, state the account, cluster, and action, and wait for the user's yes. A read-only MCP connection must be re-authorized with manage access before it can change anything
+- Read freely. For every change, state the account, cluster, and action, and wait for the user's yes. A read-only MCP connection can't change anything: with OAuth, the user must re-authorize with manage access; with a Cloud Management Key, the key needs the required permissions
 - `delete_cluster` and enabling JWT RBAC can't be undone. `suspend_cluster` and `restart_cluster` interrupt service. Ask for explicit confirmation naming the cluster, and never run them as a side effect of a diagnosis
 - `qcloud` asks for confirmation on scale, restart, suspend, delete, backup restore, and any `cluster update` that restarts the nodes. With no one at the terminal it prints `Aborted.` and exits 0, which looks like success. After the user says yes in chat, run that one command with `--force`, then check the output for `Aborted.` and confirm the change with `get_cluster` or `qcloud cluster describe`
 - When the user has several accounts, confirm which one before changing anything
