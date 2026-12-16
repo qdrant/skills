@@ -48,6 +48,7 @@ Use when: the user wants Qdrant to create embeddings (Cloud Inference) instead o
 
 - [Cloud Inference](https://skills.qdrant.tech/md/documentation/cloud/inference/) lets Qdrant embed and store or search in the same API call. It's on by default for clusters created after July 7, 2025; enabling it on an older cluster restarts the cluster
 - Use a Qdrant-hosted model, or an external provider through Qdrant, which needs your own API key from that provider [Embedding models](https://skills.qdrant.tech/md/documentation/cloud/inference/?s=embedding-models)
+- Qdrant-hosted models embed text only. To embed images, use a multimodal model from an external provider, such as Jina AI or Cohere, or embed locally with FastEmbed [External models](https://skills.qdrant.tech/md/documentation/cloud/inference/?s=external-models) [FastEmbed](https://skills.qdrant.tech/md/documentation/fastembed/)
 - EU-region clusters run inference in the EU, except all-MiniLM-L6-v2, multilingual-e5-small, and answerai-colbert-small-v1, which always run in the US. With EU data-residency requirements, use another Qdrant-hosted model, such as mxbai-embed-large-v1, SPLADE, or BM25, or embed before upload [Cloud Inference](https://skills.qdrant.tech/md/documentation/cloud/inference/)
 
 ## Before Relying on the Cluster

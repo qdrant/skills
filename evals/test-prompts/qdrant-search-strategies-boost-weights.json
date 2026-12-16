@@ -1,0 +1,40 @@
+{
+  "name": "qdrant-search-strategies-boost-weights",
+  "product_area": "search quality",
+  "skill_url": "https://skills.qdrant.tech/qdrant-search-quality/search-strategies/SKILL.md",
+  "prompt": "We run hybrid product search in Qdrant (dense + sparse fused with RRF) and want to push popular, in-stock, and recently added products up, and only show items that ship to the shopper's country. We tried adding 0.2 * popularity to the score with a formula query and click-through on popular items went up. How should we pick the boost weights, and should any of these be filters instead?",
+  "rubric": [
+    {
+      "type": "must",
+      "text": "Says boost weights should be sized relative to the spread of candidate scores for this retrieval setup (measured on real queries), not chosen as raw numbers, because the score scale differs between dense-only and fused search"
+    },
+    {
+      "type": "must",
+      "text": "Says to judge each boost by relevance on labeled queries (for example nDCG with and without the boost), not by the business metric the boost targets, since a boost raises its own metric even when it hurts relevance"
+    },
+    {
+      "type": "must",
+      "text": "Treats shipping to the shopper's country as a filter and in-stock, popularity, and recency as boosts"
+    },
+    {
+      "type": "bonus",
+      "text": "Recommends applying the shipping filter inside the prefetches so the candidate pool already satisfies it"
+    },
+    {
+      "type": "bonus",
+      "text": "Recommends normalizing long-tail popularity (for example log-scaled review counts) and capping boosts that can spike"
+    },
+    {
+      "type": "bonus",
+      "text": "Links to the e-commerce formula boosting guide or the score boosting docs"
+    },
+    {
+      "type": "avoid",
+      "text": "Treats the rise in click-through on popular items as evidence that the boost weight is good"
+    },
+    {
+      "type": "avoid",
+      "text": "Recommends fetching a much larger prefetch pool as the fix for a boost that hurts relevance"
+    }
+  ]
+}
