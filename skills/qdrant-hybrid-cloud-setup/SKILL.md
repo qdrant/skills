@@ -30,9 +30,9 @@ Use when: about to create the environment, or the install/cluster provisioning f
 
 Use when: running the install wizard in the Cloud Console.
 
-- Each Kubernetes cluster holds one Hybrid Cloud environment, so separate dev, staging, and prod environments need separate Kubernetes clusters. Decide this before onboarding.
+- Each Kubernetes cluster holds one Hybrid Cloud environment, so separate dev, staging, and prod environments need separate Kubernetes clusters. Decide this before onboarding [Checklist](https://skills.qdrant.tech/md/documentation/deploy-and-scale/kubernetes-hybrid-cloud/?s=go-through-the-checklist-with-your-platform-team).
 - The **Kubernetes namespace is permanent**: it's the one choice you can't change later. Everything else (node selectors, tolerations, registry URLs, proxy) is editable after creation, so don't over-think them now.
-- The wizard's install command is for the initial install only; update the agent and operator from the Console afterward [Generate installation command](https://skills.qdrant.tech/md/documentation/hybrid-cloud/hybrid-cloud-setup/?s=generate-installation-command).
+- The wizard's install command is for the initial install only [Generate installation command](https://skills.qdrant.tech/md/documentation/hybrid-cloud/hybrid-cloud-setup/?s=generate-installation-command). After that, Qdrant updates the agent and operator automatically, and their updates can't be deferred or rolled back, so get standing change-board approval rather than gating each update [Assign an owner](https://skills.qdrant.tech/md/documentation/deploy-and-scale/kubernetes-hybrid-cloud/?s=assign-an-owner-to-every-operations-job).
 - Advanced operator behavior (pod scheduling, security context, ingress, networking, and snapshot management) is tuned in the operator configuration at the environment level, and can be changed after install [Operator configuration](https://skills.qdrant.tech/md/documentation/hybrid-cloud/operator-configuration/).
 - Air-gapped or registry-restricted? See "Check These First" for mirroring images and charts.
 
@@ -56,10 +56,7 @@ Use when: apps outside the Kubernetes cluster need to reach Qdrant, or asked abo
 
 Use when: the platform team uses GitOps (Argo CD, Flux), edits resources with `kubectl` or `helm`, drains nodes, or is preparing the install for a security review.
 
-- Qdrant owns the Operator and Cloud Agent: the agent's built-in Helm controller keeps them on the versions Qdrant ships, updates apply automatically, and they can't be deferred or rolled back. Get standing change-board approval rather than gating each update.
-- Argo CD and Flux are not supported yet. Exclude the Operator, Cloud Agent, and Qdrant-managed resources from their sync, and manage clusters through the Console, `qcloud`, Terraform, or the Cloud API. The Operator reverts most direct `kubectl` edits to a cluster.
-- Drain nodes one at a time and let replicas recover before the next, whether Karpenter, EKS Auto Mode, or a node pool upgrade drives it. A single-replica collection goes offline while its node drains.
-- For ownership of each operations job, what data reaches Qdrant Cloud, and the answers a security review asks for, use the planning guide [Vector Search on Kubernetes with Hybrid Cloud](https://skills.qdrant.tech/md/documentation/deploy-and-scale/kubernetes-hybrid-cloud/).
+- For GitOps exclusions, node drains, ownership of each operations job, what data reaches Qdrant Cloud, and the answers a security review asks for, use the planning guide [Vector Search on Kubernetes with Hybrid Cloud](https://skills.qdrant.tech/md/documentation/deploy-and-scale/kubernetes-hybrid-cloud/).
 
 ## Logging
 
