@@ -66,4 +66,5 @@ Use when: setting log levels or wiring cluster logs into your stack. (For metric
 - Debug a stuck "installing" environment by recreating it or blaming the pods before checking egress to port 443 and the proxy.
 - Expose a cluster via LoadBalancer/Ingress without setting an API key, or leave port 6335 publicly reachable.
 - Regenerate the install command (or rotate secrets) and forget to reapply it: the agent-to-Cloud link breaks silently until you do.
+- Tell a security reviewer that Hybrid Cloud access is limited to its namespace: the components also hold cluster-wide permissions, listed in the [Hybrid Cloud overview](https://skills.qdrant.tech/md/documentation/hybrid-cloud/).
 - Delete a Hybrid Cloud environment before deleting its clusters: tear down clusters first, then the environment, then run the cleanup script, or you'll strand resources in the cluster.
