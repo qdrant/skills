@@ -77,6 +77,7 @@ Choosing boost weights is the hard part, not writing the formula [How to boost p
 When the user wants relevant results sorted strictly by a payload field (for example "cheapest matching products first"), keep the vector search with its filter in a prefetch and use `order_by` as the main query [Sort results by a payload field](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=sort-results-by-a-payload-field).
 - `order_by` sorts only the prefetched candidates, so the prefetch `limit` decides which points can reach the top. Set it from how many relevant candidates should compete, not from the final `limit`.
 - `order_by` needs a range-capable payload index (`integer` or `float`) on the field. A formula query that ranks by the field (for example `-price`) gives the same order and also works without an index.
+- Sorting by a field promotes candidates that are cheap but barely relevant. Put a `score_threshold` on the prefetch, calibrated on labeled queries per query type (for example short vs long queries): a similarity score is not a relevance probability, and some query types don't separate by score at all, so leave those without a threshold. A threshold can empty the page, so add a fallback unless showing nothing beats showing an irrelevant item [Tune a threshold per query type](https://skills.qdrant.tech/md/documentation/ecommerce-search/tuning-agentic-product-search/?s=step-6-tune-a-minimum-similarity-threshold-per-query-type)
 
 ## What NOT to Do
 
