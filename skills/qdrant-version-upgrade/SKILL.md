@@ -21,7 +21,7 @@ For managing Qdrant version upgrades in Qdrant Cloud, you can use the [qcloud](h
 
 2. Check [release notes](https://github.com/qdrant/qdrant/releases) for default and behavior changes, not just deprecations. Version upgrades may introduce changes to default settings, validation rules, or query behavior that can affect existing workloads even when APIs remain compatible.
 
-3. Test your client app against the target server version first in a non-prod environment, and check SDK release notes for deprecated/removed methods before switching over.
+3. Test your client app against the target server version first in a non-prod environment, and check SDK release notes for deprecated/removed methods before switching over. On Qdrant Cloud, a new managed cluster runs only the latest Qdrant version, so a fresh test cluster can't run an older target; contact support for that [Cluster options](https://skills.qdrant.tech/md/documentation/cloud/create-cluster/?s=cluster-options).
 
 4. It's recommended to run at least 2 CPU cores per node. During upgrades, Qdrant may perform background optimization while still handling regular operations. With only 1 core, these tasks can compete for CPU resources and can significantly slow down the upgrade process.
 
