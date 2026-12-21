@@ -45,6 +45,8 @@ Use when: exact search returns good results but HNSW approximation misses them.
 
 Binary quantization requires rescore. Without it, quality loss is severe. Use oversampling to recover recall: the docs report 0.98 recall with 2x oversampling on 4096-dimensional and 4x on 1536-dimensional embeddings, so start around 2-4x and tune on your data. Always test quantization impact on your data before production. [Quantization](https://skills.qdrant.tech/md/documentation/manage-data/quantization/)
 
+On Qdrant 1.21 or newer, an `oversampling` value tuned on a collection that rescores per segment is not portable: collections created on 1.21 rescore per shard, which rescores fewer candidates, so the same value can give lower recall. If recall drops on a new collection or after switching `rescoring_strategy`, raise `oversampling` [Rescoring strategy](https://skills.qdrant.tech/md/documentation/manage-data/quantization/?s=rescoring-strategy)
+
 ## Wrong Embedding Model
 
 Use when: exact search also returns bad results.

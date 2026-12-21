@@ -9,6 +9,8 @@ The outer query fuses ranked candidate lists from all parallel prefetches into o
 
 Tune in this order, cheapest first: confirm fusion beats each prefetch alone on your labels, compare Qdrant's default RRF vs DBSF, if tuning RRF: settle `k`, then sweep weights at that `k`, and validate on held-out queries. A weight pair is only valid for the `k` it was tuned with [Tune in this order](https://skills.qdrant.tech/md/documentation/search-tuning/how-to-tune-hybrid-search/?s=tune-in-this-order)
 
+To see why fusion ranks a point where it does, on Qdrant 1.21 or newer set `with_prefetch_scores` to get each point's score in every prefetch next to the fused score, instead of rerunning each prefetch separately. It works with `/points/query` and `/points/query/batch`, not with groups [Return prefetch scores](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=return-prefetch-scores)
+
 ## Choosing a Fusion Method
 
 | Situation | Use |
@@ -32,7 +34,8 @@ Use when: searches produce scores on different scales, like BM25 and cosine on d
 
 ### DBSF
 - **[DBSF](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=distribution-based-score-fusion-dbsf)** (Distribution-Based Score Fusion): normalizes each prefetch's scores (mean ± 3 standard deviations) before fusing, so pick it when you trust the retrievers' raw scores to carry magnitude. Normalization is per query, so don't compare absolute DBSF scores across queries, and raise the prefetch `limit` if one outlier makes rankings unstable.
-- DBSF has no parameters to tune, so compare it before hand-tuning RRF `k` and weights. Confirm on your own labels [Compare RRF and DBSF on your labels](https://skills.qdrant.tech/md/documentation/search-tuning/how-to-tune-hybrid-search/?s=compare-rrf-and-dbsf-on-your-labels)
+- Unweighted DBSF has no parameters to tune, so compare it before hand-tuning RRF `k` and weights. Confirm on your own labels [Compare RRF and DBSF on your labels](https://skills.qdrant.tech/md/documentation/search-tuning/how-to-tune-hybrid-search/?s=compare-rrf-and-dbsf-on-your-labels)
+- On Qdrant 1.21 or newer, DBSF also takes per-prefetch `weights` (non-negative, in prefetch order) when one retriever should count more after normalization. Tune them on labeled queries like RRF weights, and only after unweighted DBSF has proven competitive [Weighted DBSF](https://skills.qdrant.tech/md/documentation/search/hybrid-queries/?s=weighted-dbsf)
 
 ## Need Custom Fusion
 
