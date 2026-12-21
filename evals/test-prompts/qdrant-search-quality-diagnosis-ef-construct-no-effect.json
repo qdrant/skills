@@ -10,7 +10,7 @@
     },
     {
       "type": "must",
-      "text": "Recommends upgrading to 1.20.2 or newer (classic build is the default again, so ef_construct works) or raising m on 1.20.1"
+      "text": "Recommends raising m on 1.20.1, or upgrading to 1.21+ and raising indexing_effort or m (or setting indexing_algorithm to hnsw so ef_construct applies)"
     },
     {
       "type": "bonus",
@@ -22,7 +22,7 @@
     },
     {
       "type": "avoid",
-      "text": "Tells the user to keep raising ef_construct further (e.g. 512 or more) on 1.20.1"
+      "text": "Tells the user to keep raising ef_construct further (e.g. 512 or more) without changing the build algorithm"
     }
   ]
 }
