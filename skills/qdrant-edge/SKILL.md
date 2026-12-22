@@ -19,6 +19,7 @@ There is no built-in `.sync()`. Sync is a pattern you assemble from shard helper
 - Follow the documented dual-shard pattern: a `mutable` shard for local writes plus an `immutable` shard restored from a server snapshot, query both, refresh on a schedule [Edge synchronization guide](https://skills.qdrant.tech/md/documentation/edge/edge-synchronization-guide/).
 - You write the snapshot download (plain HTTP to the shard snapshot endpoint), then apply it with `unpack_snapshot` and `update_from_snapshot`. Do not untar or merge segments by hand [Synchronization patterns](https://skills.qdrant.tech/md/documentation/edge/edge-data-synchronization-patterns/).
 - Refresh incrementally with a partial snapshot built from `snapshot_manifest`, not a full snapshot every cycle [Synchronization patterns](https://skills.qdrant.tech/md/documentation/edge/edge-data-synchronization-patterns/).
+- Partial snapshots need matching Edge and server versions: Edge 0.10.0 changed the manifest format, so it pairs only with Qdrant 1.21 or later, and older Edge only with older Qdrant. Upgrade the server and the Edge clients together, or fall back to full snapshots while they differ [snapshot_manifest](https://skills.qdrant.tech/md/documentation/edge/edge-api/snapshots/?s=snapshot-manifest).
 - Push is your own dual-write: on each local upsert, enqueue the point and let a background worker upsert it to the server, buffering while offline [Synchronization patterns](https://skills.qdrant.tech/md/documentation/edge/edge-data-synchronization-patterns/).
 
 
@@ -45,6 +46,7 @@ Use when: writes have accumulated, search is slow after inserts, or a backup is 
 
 - Expect a bidirectional `.sync()` or a built-in push path: Edge gives you snapshot apply, you own the transport and the dual-write
 - Untar or merge snapshot segments by hand instead of using `unpack_snapshot` and `update_from_snapshot`
+- Upgrade Edge to 0.10.0 or later while the server is older than 1.21 (or upgrade the server alone) and keep using partial snapshots: the manifest formats no longer match
 - Ship a custom or third-party BM25 when Edge has one built in
 - Run a `TextQuery` on a full-text index created without `scoring`: BM25 ranking needs it enabled
 - Use the BM25 embedder's `embed_document` for queries or `embed_query` for documents: the weighting differs and results go wrong
