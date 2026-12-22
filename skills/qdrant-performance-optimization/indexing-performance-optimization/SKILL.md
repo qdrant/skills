@@ -49,7 +49,7 @@ Use when: optimizer running for hours, not finishing.
 Use when: HNSW index build dominates total indexing time.
 
 - Reduce `m` (default 16, good for most cases, 32+ rarely needed) [HNSW params](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index)
-- Reduce `ef_construct` (100-200 sufficient) [HNSW params](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index). On Qdrant 1.21 or newer, segments of 30,000+ points built from scratch use PiPNN by default, which is faster than HNSW insertion and ignores `ef_construct`. Lower `indexing_effort` instead, which applies to both builders, and keep `indexing_algorithm` at `auto` [Indexing effort](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=indexing-effort) [PiPNN](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=indexing-algorithm-and-pipnn)
+- Reduce `ef_construct` (100-200 sufficient) [HNSW params](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index). On v1.21+, segments of 30,000+ points built from scratch use PiPNN, which is faster and ignores `ef_construct`. Lower `indexing_effort` instead (for HNSW builds, an explicit `ef_construct` takes precedence), and keep `indexing_algorithm` at `auto` [Indexing effort](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=indexing-effort) [PiPNN](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=indexing-algorithm-and-pipnn)
 - Leave `max_indexing_threads` at 0 (auto) or cap it; the configuration reference suggests 8 to 16 [Configuration](https://skills.qdrant.tech/md/documentation/ops-configuration/configuration/)
 - Use [GPU for indexing](https://skills.qdrant.tech/md/documentation/ops-configuration/running-with-gpu/) (v1.13+), which helps most with write-heavy workloads such as a large initial upload or frequent updates to a big collection.
 
@@ -58,7 +58,6 @@ Use when: HNSW index build dominates total indexing time.
 Use when: every query filters by a tenant field and the global HNSW build dominates indexing time.
 
 - Skip the global HNSW and build per-tenant graphs: at collection creation, set `payload_m` to a non-zero value, then `m: 0`. Queries without a tenant filter get slower, so only do this when cross-tenant search is rare [Calibrate performance](https://skills.qdrant.tech/md/documentation/manage-data/multitenancy/?s=calibrate-performance)
-- On 1.21 or newer, a full-text index or another payload index with many values per point can still make Qdrant build the main graph with `m: 0`. Set `enable_hnsw: false` on that index if the build time comes back [Disable extra edges](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=disable-the-creation-of-extra-edges-for-payload-fields)
 
 ## Additional Payload Indexes Are Too Slow
 
