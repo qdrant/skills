@@ -49,7 +49,7 @@ Use when: optimizer running for hours, not finishing.
 Use when: HNSW index build dominates total indexing time.
 
 - Reduce `m` (default 16, good for most cases, 32+ rarely needed) [HNSW params](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index)
-- Reduce `ef_construct` (100-200 sufficient) [HNSW params](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index)
+- Reduce `ef_construct` (100-200 sufficient) [HNSW params](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=vector-index). On v1.21+, segments of 30,000+ points built from scratch use PiPNN, which is faster and ignores `ef_construct`. Lower `indexing_effort` instead (for HNSW builds, an explicit `ef_construct` takes precedence), and keep `indexing_algorithm` at `auto` [Indexing effort](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=indexing-effort) [PiPNN](https://skills.qdrant.tech/md/documentation/manage-data/indexing/?s=indexing-algorithm-and-pipnn)
 - Leave `max_indexing_threads` at 0 (auto) or cap it; the configuration reference suggests 8 to 16 [Configuration](https://skills.qdrant.tech/md/documentation/ops-configuration/configuration/)
 - Use [GPU for indexing](https://skills.qdrant.tech/md/documentation/ops-configuration/running-with-gpu/) (v1.13+), which helps most with write-heavy workloads such as a large initial upload or frequent updates to a big collection.
 
