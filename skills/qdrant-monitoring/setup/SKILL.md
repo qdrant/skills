@@ -16,7 +16,7 @@ Use when: setting up metric collection for the first time or adding a new deploy
 - Cluster metrics at `/sys_metrics` (Qdrant Cloud only)
 - To add a prefix to metric names, see [Metrics configuration](https://skills.qdrant.tech/md/documentation/ops-monitoring/monitoring/?s=metrics-configuration)
 - Example self-hosted setup with Prometheus + Grafana [prometheus-monitoring repo](https://github.com/qdrant/prometheus-monitoring)
-- Datadog integration: collect metrics via the OpenMetrics `/metrics` endpoint [Datadog integration](https://skills.qdrant.tech/md/documentation/observability/datadog/)
+- Datadog integration: use `/metrics` for node metrics. On Managed Cloud, use `/sys_metrics` when you also need cluster-wide and infrastructure metrics such as disk usage [Datadog integration](https://skills.qdrant.tech/md/documentation/observability/datadog/)
 
 
 ## Hybrid Cloud Scraping
@@ -59,6 +59,7 @@ Use when: enterprise compliance requires centralized logs or audit trails.
 ## What NOT to Do
 
 - Scrape `/sys_metrics` on self-hosted (only available on Qdrant Cloud)
+- Trust a green Datadog health check on `/sys_metrics` (its metrics are untyped, so Datadog drops every one you don't list with an explicit type, and the check still reports OK) [Datadog integration](https://skills.qdrant.tech/md/documentation/observability/datadog/)
 - Scrape only Qdrant nodes in Hybrid Cloud (miss cluster-exporter and operator metrics)
 - Skip monitoring setup before going to production (you will regret it)
 - Alert on page cache memory usage (it's supposed to fill available RAM, normal OS behavior)
