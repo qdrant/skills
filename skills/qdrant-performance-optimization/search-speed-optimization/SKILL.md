@@ -1,6 +1,6 @@
 ---
 name: qdrant-search-speed-optimization
-description: "Diagnoses and fixes slow Qdrant search. Use when someone reports 'search is slow', 'high latency', 'queries take too long', 'low QPS', 'throughput too low', 'filtered search is slow', or 'search was fast but now it's slow'. Also use when search performance degrades after config changes or data growth."
+description: "Diagnoses and fixes slow Qdrant search. Use when someone reports 'search is slow', 'high latency', 'queries take too long', 'low QPS', 'throughput too low', 'filtered search is slow', 'facet counts are slow', 'filter panel is slow on large categories', or 'search was fast but now it's slow'. Also use when search performance degrades after config changes or data growth."
 ---
 
 # Diagnose a problem
@@ -57,6 +57,16 @@ Use when: filtered search is significantly slower than unfiltered. Most common S
 - If payload index was added after HNSW build, trigger re-index to create filterable subgraph links
 
 
+## Facet Counts Are Slow
+
+Use when: a filter panel or other facet request is slow, especially on large categories, or someone asks how to store product attributes for faceting.
+
+- Check how attributes are stored first. One list of `Name=Value` tags makes every request count all attributes of every matching product. Give each attribute its own indexed field and send one facet request per attribute in parallel [Store attributes for faceting](https://skills.qdrant.tech/md/documentation/ecommerce-search/facets-performance/?s=how-to-store-product-attributes-for-fast-faceting)
+- Index only the attributes that panels show. If those don't fit in memory, let attributes that never appear on the same page share a field. Don't start there: shared fields are no faster, and they make writes and attribute changes harder [Share fields](https://skills.qdrant.tech/md/documentation/ecommerce-search/facets-performance/?s=reduce-memory-usage-by-sharing-attribute-fields)
+- Keep the default approximate counts, and use `exact: true` only where a number must be guaranteed. Compare both on a sample of your own pages first [Approximate counts](https://skills.qdrant.tech/md/documentation/ecommerce-search/facets-performance/?s=are-approximate-facet-counts-accurate-enough)
+- For a panel next to vector search results, decide what it must describe. For the whole neighborhood of the query, facet the most common category of the top results. For exactly the results shown, count their payload values in the application [Facets for search results](https://skills.qdrant.tech/md/documentation/ecommerce-search/facets-performance/?s=how-to-add-facets-to-vector-search-results)
+
+
 ## Optimize search performance with parallel updates
 
 ### Diagnostic steps
@@ -78,4 +88,5 @@ Learn more in the [read-write contention guide](https://skills.qdrant.tech/md/do
 - Put HNSW on disk for latency-sensitive production (only for cold storage)
 - Increase segment count for throughput (opposite: fewer = better)
 - Create payload indexes on every field (wastes memory)
+- Merge all attributes into one tag list to save on facet requests or indexes (slower and more CPU per panel than one request per attribute)
 - Blame Qdrant before checking optimizer status

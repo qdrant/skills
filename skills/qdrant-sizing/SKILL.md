@@ -27,7 +27,7 @@ Use when: someone asks how much RAM or disk they need, how much data should be k
 - Count quantized vectors on top of the originals: Qdrant stores the compressed copy alongside the original vectors, not instead of them. A TurboQuant vector datatype is different: it replaces the originals, at 2 bytes per dimension for `turbo16` (1.20+), 1 for `turbo8` (1.20+), and 0.5 for `turbo4` (1.19+), against 4 for `float32`. Dense vectors can have 1 to 65,536 dimensions.
 - A full-text index with `scoring` enabled (BM25, 1.20+) stores document lengths and token positions, so it needs more RAM and disk than a filter-only full-text index.
 - A per-element payload index (the `nested` option for arrays of objects, 1.20+) also keeps an element-to-point map in RAM regardless of its memory tier: budget about 4 bytes per point for each such index.
-- Count payload indexes only for fields used for filtering; index only fields that are frequently filtered on.
+- Count payload indexes only for fields used for filtering or faceting; index only fields that are frequently filtered on or shown as facets. With many facet attributes, measure the memory per index on your own data [Estimate index memory](https://skills.qdrant.tech/md/documentation/ecommerce-search/facets-performance/?s=estimate-memory-usage-for-attribute-indexes)
 
 ### Decide what needs to be loaded in RAM
 

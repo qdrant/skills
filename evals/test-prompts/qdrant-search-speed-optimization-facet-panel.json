@@ -1,0 +1,40 @@
+{
+  "name": "qdrant-search-speed-optimization-facet-panel",
+  "product_area": "performance optimization",
+  "skill_url": "https://skills.qdrant.tech/qdrant-performance-optimization/search-speed-optimization/SKILL.md",
+  "prompt": "Our marketplace shows a filter panel with product counts per brand, material, voltage, and so on. We store all attributes of a product in one indexed keyword list like \"Brand=Acme\" and get the whole panel from a single Qdrant facet request. It's fine on small categories but very slow on the biggest ones, and CPU spikes at peak traffic. We have a few hundred attributes in total, about 10 to 20 per category page. How should we fix this?",
+  "rubric": [
+    {
+      "type": "must",
+      "text": "Identifies the single attribute list as the cause: each facet request has to count every attribute value of every matching product, so cost grows with the category size"
+    },
+    {
+      "type": "must",
+      "text": "Recommends one indexed field per attribute, with one facet request per displayed attribute sent in parallel"
+    },
+    {
+      "type": "must",
+      "text": "Says to index only the attributes that panels show, because every index costs memory"
+    },
+    {
+      "type": "bonus",
+      "text": "Offers sharing a field between attributes that never appear on the same page as the fallback when one index per attribute doesn't fit in memory"
+    },
+    {
+      "type": "bonus",
+      "text": "Recommends keeping approximate counts for the panel and reserving exact counts for places that need a guaranteed number"
+    },
+    {
+      "type": "bonus",
+      "text": "Links to the faceted search guide for large product catalogs"
+    },
+    {
+      "type": "avoid",
+      "text": "Recommends keeping the single attribute list because it needs fewer requests"
+    },
+    {
+      "type": "avoid",
+      "text": "Recommends adding nodes or replicas, or tuning HNSW or quantization, as the first fix"
+    }
+  ]
+}
