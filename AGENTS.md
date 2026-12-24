@@ -53,6 +53,7 @@ skills/
   qdrant-migration-tool/
   qdrant-model-migration/
   qdrant-multitenancy/
+  qdrant-serverless/
   qdrant-sizing/
   qdrant-version-upgrade/
 ```

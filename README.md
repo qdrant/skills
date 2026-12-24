@@ -107,6 +107,7 @@ Prefer the URL method? Add `Use skills.qdrant.tech` to the same prompts:
 | qdrant-managed-cloud-quickstart | Getting a first Managed Cloud cluster running and connected: free vs standard, API keys, strict mode, Cloud Inference, and choices you can't undo |
 | qdrant-hybrid-cloud-setup | Setting up Hybrid Cloud on your own Kubernetes: prerequisites, storage/CSI, agent/operator install, exposure, and pitfalls |
 | qdrant-edge | Building on the embedded shard: server sync, on-device BM25, snapshots, reuse vs reimplement |
+| qdrant-serverless | Building on Qdrant Serverless: when it fits, a schema fixed at creation, precision tiers, delayed write visibility, rejected requests, keys, and migrating from a cluster |
 | qdrant-migration-tool | Using the Qdrant Migration Tool CLI to move data from another vector database into Qdrant |
 | qdrant-model-migration | Switching embedding models without downtime |
 | qdrant-version-upgrade | Safe upgrade paths, compatibility guarantees, rolling upgrades |
