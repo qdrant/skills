@@ -1,6 +1,6 @@
 ---
 name: qdrant-search-quality-diagnosis
-description: "Diagnoses Qdrant search quality issues. Use when someone reports 'results are bad', 'wrong results', 'not relevant results', 'missing matches', 'recall is low', 'approximate search worse than exact', 'which embedding model', 'should I fine-tune my embedding model', 'quality dropped after quantization', 'how to measure retrieval quality', 'build a golden set', 'ground truth dataset', 'how to score recall@k', or 'is my improvement real / statistically significant'. Also use when search quality degrades without obvious changes."
+description: "Diagnoses Qdrant search quality issues. Use when someone reports 'results are bad', 'wrong results', 'not relevant results', 'missing matches', 'recall is low', 'approximate search worse than exact', 'which embedding model', 'should I fine-tune my embedding model', 'quality dropped after quantization', 'how should I chunk my documents', 'what chunk size / overlap', 'how to measure retrieval quality', 'build a golden set', 'ground truth dataset', 'how to score recall@k', or 'is my improvement real / statistically significant'. Also use when search quality degrades without obvious changes."
 ---
 
 # How to Diagnose Bad Search Quality
@@ -26,7 +26,7 @@ Use when: results are irrelevant or missing expected matches and you need to iso
 - For the same comparison in code (CI gating, regression tests), run each query twice: once approximate, once with `exact=true`. Compute `recall@k` from the overlap [ANN recall in CI](https://skills.qdrant.tech/md/documentation/tutorials-search-engineering/ann-recall/?s=automate-in-ci-with-python)
 - Target >95% `recall@k` in production. Exact search bad = model, data, or search pipeline problem. Exact good, approximate bad = tune HNSW.
 - Match the embedding model to your data: the context window should fit your chunk length with room for special tokens, the model must cover every language in your corpus, and its training domain should resemble yours (e.g. a code-trained model for code) [How to choose an embedding model](https://skills.qdrant.tech/md/documentation/search-design/choose-embedding-model/)
-- Make sure documents are properly chunked; splitting chunks mid-sentence alone can drop quality by 30-40%
+- Make sure documents are properly chunked; splitting chunks mid-sentence alone can drop quality by 30-40%. If answers come back incomplete, see the chunking section [How to choose a chunking strategy](https://skills.qdrant.tech/md/documentation/search-design/chunking/)
 - Check if quantization degrades quality: compare with and without, and with rescoring on and off, against exact float32 results on held-out queries [Validate quantization](https://skills.qdrant.tech/md/articles/vector-quantization-guide/?s=validate-on-your-collection)
 - Check if filters are too restrictive (then you might need to use ACORN)
 - If duplicate results from chunked documents, use Grouping API to deduplicate [Grouping](https://skills.qdrant.tech/md/documentation/search/search/?s=grouping-api)
@@ -59,6 +59,15 @@ Use when: exact search also returns bad results.
 
 - Consider fine-tuning an embedding model for your specific use case only after trying better-suited models and retrieval/pipeline tuning and confirming that the embedding model remains the bottleneck. Fine-tuning is most useful when general-purpose embeddings fail to capture important domain- or task-specific distinctions and you have good labeled query-document pairs. Fine-tuning requires re-embedding and re-indexing the collection [Model migration](../../qdrant-model-migration/SKILL.md).
 
+## Chunks Miss Part of the Answer
+
+Use when: retrieved passages are on topic but incomplete (a rule without its exception, a step without its condition), or the user asks which chunking strategy, chunk size, or overlap to use.
+
+- Read the failing chunks before changing the splitter, because each cause has a different fix. Evidence cut at a boundary: move the boundary or add overlap. Right chunk ranked too low: check that its text names its subject, for example by embedding the section heading with it. Right chunk ranked well but over the context budget: use smaller chunks or a larger budget [Evaluate retrieval quality](https://skills.qdrant.tech/md/documentation/search-design/chunking/?s=3-evaluate-retrieval-quality)
+- For text with clear headings and paragraphs, start with recursive splitting and no overlap. Add overlap only when boundaries separate related details [Chunk size and overlap](https://skills.qdrant.tech/md/documentation/search-design/chunking/?s=how-to-choose-chunk-size-and-overlap)
+- Move to semantic or agentic chunking only when the text lacks usable structure, or when it beats the simpler split on your labeled queries. Both add ingestion cost, and gains are inconsistent [Compare strategies](https://skills.qdrant.tech/md/documentation/search-design/chunking/?s=compare-chunking-strategies)
+- Compare strategies under the same retrieved-text budget, not the same `k`, since chunk sizes differ. When answers need several passages, also track the share of questions with all their evidence returned: average recall can look equal while more questions stay incomplete.
+
 ## Unoptimized Search Pipeline
 
 Use when: exact search also returns bad results and model choice is confirmed by user.
@@ -69,6 +78,7 @@ Use when: exact search also returns bad results and model choice is confirmed by
 ## What NOT to Do
 
 - Tune Qdrant before verifying the model is right for the task (most quality issues are model issues)
+- Adopt semantic or agentic chunking without comparing it to a recursive baseline (extra ingestion cost, no guaranteed gain)
 - Use binary quantization without rescore (severe quality loss)
 - Set `hnsw_ef` lower than results requested (guaranteed bad recall)
 - Skip payload indexes on filtered fields then blame quality (HNSW can't traverse filtered-out nodes, and filterable HNSW is built only if payload indexes were set up prior)
