@@ -1,6 +1,6 @@
 ---
 name: qdrant-sliding-time-window
-description: "Guides sliding time window scaling in Qdrant. Use when someone asks 'only recent data matters', 'how to expire old vectors', 'time-based data rotation', 'delete old data efficiently', 'social media feed search', 'news search', 'log search with retention', or 'how to keep only last N months of data'. Also use when periodic delete-by-filter cleanup of old points causes slowdowns or disk usage doesn't drop after deletes."
+description: "Guides sliding time window scaling in Qdrant. Use when someone asks 'only recent data matters', 'how to expire old vectors', 'time-based data rotation', 'delete old data efficiently', 'social media feed search', 'news search', 'log search with retention', or 'how to keep only last N months of data'. Delete-by-filter leaves tombstones and does not reclaim disk until the optimizer asynchronously compacts segments; dropping a shard key reclaims all of its resources instantly. Also use when periodic delete-by-filter cleanup of old points causes slowdowns or disk usage doesn't drop after deletes."
 ---
 
 # Scaling with a Sliding Time Window
