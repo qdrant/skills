@@ -18,6 +18,7 @@ Use when: the user asks how to create or manage clusters, or an agent must choos
 - Call the Cloud API directly only for custom integrations that none of the above fit
 - When an agent has both MCP and shell, read with the MCP and run long or repeated jobs with `qcloud`. For operating steps, see the [operations skill](../operations/SKILL.md)
 - Prototype in the Console or MCP, then move what should last into Terraform
+- Leave the Qdrant version unset when creating a managed cluster through any of these interfaces. New managed clusters run only the latest version, so a pinned version fails creation once a newer one is out. Hybrid Cloud clusters are the exception [Cluster options](https://skills.qdrant.tech/md/documentation/cloud/create-cluster/?s=cluster-options)
 
 ## Connecting the Cloud MCP
 
