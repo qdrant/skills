@@ -16,7 +16,7 @@ Use when: setting up metric collection for the first time or adding a new deploy
 - Cluster metrics at `/sys_metrics` (Qdrant Cloud only)
 - To add a prefix to metric names, see [Metrics configuration](https://skills.qdrant.tech/md/documentation/ops-monitoring/monitoring/?s=metrics-configuration)
 - Example self-hosted setup with Prometheus + Grafana [prometheus-monitoring repo](https://github.com/qdrant/prometheus-monitoring)
-- Datadog integration: collect metrics via the OpenMetrics `/metrics` endpoint [Datadog integration](https://skills.qdrant.tech/md/documentation/observability/datadog/)
+- Datadog integration: use `/metrics` for node metrics. On Managed Cloud, use `/sys_metrics` when you also need cluster-wide and infrastructure metrics such as disk usage. Datadog drops `/sys_metrics` metrics that aren't listed with an explicit type [Datadog integration](https://skills.qdrant.tech/md/documentation/observability/datadog/)
 
 
 ## Hybrid Cloud Scraping

@@ -1,0 +1,28 @@
+{
+  "name": "qdrant-monitoring-setup-datadog-cloud",
+  "product_area": "monitoring",
+  "skill_url": "https://skills.qdrant.tech/qdrant-monitoring/setup/SKILL.md",
+  "prompt": "We're on Qdrant Managed Cloud and use Datadog. I pointed the Qdrant integration at our cluster's /sys_metrics endpoint because we want disk usage. The agent says the check is OK, but no metrics show up in Datadog. What's wrong?",
+  "rubric": [
+    {
+      "type": "must",
+      "text": "Explains that /sys_metrics exposes untyped metrics, which the Datadog check drops unless they are given a type"
+    },
+    {
+      "type": "must",
+      "text": "Tells the user to list the metrics they want in the Datadog check configuration with an explicit type"
+    },
+    {
+      "type": "bonus",
+      "text": "Points out that an OK health check does not prove metrics are being collected"
+    },
+    {
+      "type": "avoid",
+      "text": "Claims /sys_metrics is unavailable on Managed Cloud"
+    },
+    {
+      "type": "avoid",
+      "text": "Tells the user to switch to /metrics as the way to get disk usage"
+    }
+  ]
+}
