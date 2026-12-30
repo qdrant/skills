@@ -1,0 +1,36 @@
+{
+  "name": "qdrant-search-strategies-distance-boost",
+  "product_area": "search quality",
+  "skill_url": "https://skills.qdrant.tech/qdrant-search-quality/search-strategies/SKILL.md",
+  "prompt": "We're building same-day store pickup search on Qdrant. Shoppers won't travel more than 15 km and need the item in stock today. We filter by a 15 km radius, but a store 14 km away often beats an almost identical match 1 km away. We tried a formula query that adds a proximity bonus on a prefetch with limit 5, returning 5 results, and nearby stores we expected still don't show up. What should we change?",
+  "rubric": [
+    {
+      "type": "must",
+      "text": "Keeps the 15 km radius as a filter and adds a distance decay boost inside it, instead of replacing one with the other"
+    },
+    {
+      "type": "must",
+      "text": "Identifies that a prefetch limit equal to the final limit means the boost can only reorder the same 5 results, and says to retrieve more candidates than are returned"
+    },
+    {
+      "type": "must",
+      "text": "Treats stock as a filter here, because same-day pickup makes it a hard requirement"
+    },
+    {
+      "type": "bonus",
+      "text": "Says to choose the pool size by comparing the boosted top results with those from a much larger pool, and to re-check it when boost weights change"
+    },
+    {
+      "type": "bonus",
+      "text": "Puts the radius and stock filters in the prefetch so every candidate is already eligible"
+    },
+    {
+      "type": "bonus",
+      "text": "Says to size the proximity weight from the gaps or spread of similarity scores on real queries, so it breaks near ties without overriding clearly better matches"
+    },
+    {
+      "type": "avoid",
+      "text": "Recommends sorting the final results by distance in the application as the fix"
+    }
+  ]
+}
