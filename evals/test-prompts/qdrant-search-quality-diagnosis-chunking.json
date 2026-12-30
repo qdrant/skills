@@ -1,0 +1,32 @@
+{
+  "name": "qdrant-search-quality-diagnosis-chunking",
+  "product_area": "search quality",
+  "skill_url": "https://skills.qdrant.tech/qdrant-search-quality/diagnosis/SKILL.md",
+  "prompt": "Our RAG assistant answers questions about internal runbooks stored in Qdrant. The runbooks have clear headings and paragraphs, and we split them into fixed 200-token chunks. Answers are on topic but often leave out an exception or a prerequisite. A teammate wants to switch to semantic chunking. Should we, and how do we tell whether it helped?",
+  "rubric": [
+    {
+      "type": "must",
+      "text": "Inspects the retrieved chunks for failing questions to find the cause (evidence cut at a boundary, right chunk ranked too low, or right chunk not fitting the context budget) before changing the splitter"
+    },
+    {
+      "type": "must",
+      "text": "Recommends a structure-aware split such as recursive chunking as the first option for documents with clear headings and paragraphs, with semantic chunking adopted only if it measurably beats it"
+    },
+    {
+      "type": "must",
+      "text": "Compares strategies on labeled questions with the same retrieved-text budget rather than only the same number of chunks"
+    },
+    {
+      "type": "bonus",
+      "text": "Tracks how many questions get all of their required evidence, not only average recall"
+    },
+    {
+      "type": "bonus",
+      "text": "Suggests including the section heading in the embedded text when a chunk does not name its subject"
+    },
+    {
+      "type": "avoid",
+      "text": "Recommends switching to semantic or agentic chunking outright, without a comparison against a simpler split"
+    }
+  ]
+}
