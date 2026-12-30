@@ -16,6 +16,7 @@ Do not answer from this page alone: it contains routing only, not the guidance. 
 | The user says | Read |
 |---|---|
 | Filtered queries much slower than unfiltered | `search-speed-optimization/SKILL.md` |
+| Facet counts or a filter panel are slow | `search-speed-optimization/SKILL.md` |
 | Low QPS, cannot handle the query load | `search-speed-optimization/SKILL.md` |
 | Individual queries take too long to return | `search-speed-optimization/SKILL.md` |
 | Index build or HNSW build takes too long, vector upload is slow | `indexing-performance-optimization/SKILL.md` |
