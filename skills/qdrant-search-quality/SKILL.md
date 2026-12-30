@@ -26,6 +26,6 @@ Do not answer from this page alone: it contains routing only, not the guidance. 
 | Should I rerank, results too similar, need diversity, MMR, recommendation/discovery API | `search-strategies/SKILL.md` |
 | Improving results with relevance feedback or user clicks, cheaper alternative to reranking | `search-strategies/relevance-feedback/SKILL.md` |
 
-Most quality issues come from the embedding model or the data, not from Qdrant's configuration — splitting chunks mid-sentence alone can drop quality 30-40%.
+Most quality issues come from the embedding model or the data, not from Qdrant's configuration.
 Rule that out with exact search before tuning any Qdrant parameter:
 [Search API](https://skills.qdrant.tech/md/documentation/search/search/?s=search-api)
