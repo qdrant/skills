@@ -148,16 +148,18 @@ def aggregate_cost(manifest):
             excluded += 1
             continue
         cost, turns = r.get("total_cost_usd", ""), r.get("num_turns", "")
-        if cost in (None, ""):
+        if cost in (None, "") and turns in (None, ""):
             excluded += 1
             continue
-        by_model[r.get("model")]["cost"].append(float(cost))
+        if cost not in (None, ""):
+            by_model[r.get("model")]["cost"].append(float(cost))
         if turns not in (None, ""):
             by_model[r.get("model")]["turns"].append(float(turns))
     out = {}
     for m, v in by_model.items():
         out[m] = {"cost": mean(v["cost"]) if v["cost"] else None,
-                  "turns": mean(v["turns"]) if v["turns"] else None, "n": len(v["cost"])}
+                  "turns": mean(v["turns"]) if v["turns"] else None,
+                  "n": max(len(v["cost"]), len(v["turns"]))}
     return out, excluded
 
 

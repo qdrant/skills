@@ -115,5 +115,35 @@ class Scorecard(unittest.TestCase):
         self.assertIn("2/4", card)
 
 
+class AggregateCost(unittest.TestCase):
+    def test_tracks_turns_when_cost_is_blank(self):
+        manifest = [
+            {**run("p", 1, "skill_tool"), "total_cost_usd": "", "num_turns": "4"},
+            {**run("p", 2, "skill_tool"), "total_cost_usd": "", "num_turns": "6"},
+        ]
+        out, excluded = compare_ab.aggregate_cost(manifest)
+        self.assertEqual(excluded, 0)
+        self.assertEqual(out["sonnet"], {"cost": None, "turns": 5.0, "n": 2})
+
+    def test_excludes_row_when_both_cost_and_turns_are_blank(self):
+        manifest = [
+            {**run("p", 1, "skill_tool"), "total_cost_usd": "", "num_turns": ""},
+            {**run("p", 2, "skill_tool"), "total_cost_usd": "0.20", "num_turns": ""},
+        ]
+        out, excluded = compare_ab.aggregate_cost(manifest)
+        self.assertEqual(excluded, 1)
+        self.assertEqual(out["sonnet"], {"cost": 0.20, "turns": None, "n": 1})
+
+    def test_preserves_default_both_present_and_error_exclusion(self):
+        manifest = [
+            {**run("p", 1, "skill_tool"), "total_cost_usd": "0.10", "num_turns": "3"},
+            {**run("p", 2, "skill_tool"), "exit_code": "1", "total_cost_usd": "", "num_turns": "5"},
+            {**run("p", 3, "skill_tool"), "budget_hit": "1", "total_cost_usd": "0.50", "num_turns": "10"},
+        ]
+        out, excluded = compare_ab.aggregate_cost(manifest)
+        self.assertEqual(excluded, 2)
+        self.assertEqual(out["sonnet"], {"cost": 0.10, "turns": 3.0, "n": 1})
+
+
 if __name__ == "__main__":
     unittest.main()
