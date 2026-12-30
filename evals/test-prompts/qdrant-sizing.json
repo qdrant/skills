@@ -37,10 +37,6 @@
       "text": "Discusses shard count/topology with room to scale into additional nodes later, not just a single target node count"
     },
     {
-      "type": "bonus",
-      "text": "Points to the Qdrant Sizing Calculator (or an equivalent tool-assisted check) to sanity-check the manual estimate before committing"
-    },
-    {
       "type": "avoid",
       "text": "Sizes only against the current 50M points and ignores the stated 12-month growth"
     },
