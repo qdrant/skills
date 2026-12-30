@@ -1,0 +1,28 @@
+{
+  "name": "qdrant-search-quality-diagnosis",
+  "product_area": "search quality",
+  "skill_url": "https://skills.qdrant.tech/qdrant-search-quality/diagnosis/SKILL.md",
+  "prompt": "We run Qdrant 1.21. Exact search returns the right documents but HNSW recall@10 sits around 0.97 on a collection with segments of about 40k points. We rebuilt the index with ef_construct raised from 100 to 300 and recall did not move at all. What is going on and what should we change?",
+  "rubric": [
+    {
+      "type": "must",
+      "text": "Recommends using indexing_effort instead of ef_construct to increase graph quality on versions 1.21 or later"
+    },
+    {
+      "type": "must",
+      "text": "Says to update the explicitly set ef_construct to match the new indexing_effort (200 for high, 400 for xhigh)"
+    },
+    {
+      "type": "bonus",
+      "text": "Explains that large segments (30k+ points) are built with PiPNN by default, which ignores ef_construct"
+    },
+    {
+      "type": "bonus",
+      "text": "Suggests raising hnsw_ef at search time, which needs no rebuild"
+    },
+    {
+      "type": "avoid",
+      "text": "Recommends raising ef_construct further without raising indexing_effort"
+    }
+  ]
+}
