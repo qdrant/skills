@@ -6,7 +6,7 @@
   "rubric": [
     {
       "type": "must",
-      "text": "Keeps the 15 km radius as a filter and adds a distance decay boost inside it, instead of replacing one with the other"
+      "text": "Keeps the 15 km radius as a filter and uses a distance decay boost inside it, instead of replacing one with the other"
     },
     {
       "type": "must",
