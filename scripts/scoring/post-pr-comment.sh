@@ -42,7 +42,7 @@ done
 command -v gh >/dev/null 2>&1 || { echo "gh CLI is required" >&2; exit 64; }
 
 existing_id="$(gh api "repos/{owner}/{repo}/issues/${PR}/comments" --paginate \
-  --jq "[.[] | select(.body | startswith(\"${MARKER}\"))][0].id" 2>/dev/null || true)"
+  --jq ".[] | select((.body // \"\") | startswith(\"${MARKER}\")) | .id" 2>/dev/null | head -n1 || true)"
 
 if [[ -n "$existing_id" && "$existing_id" != "null" ]]; then
   gh api --method PATCH "repos/{owner}/{repo}/issues/comments/${existing_id}" \
