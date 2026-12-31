@@ -171,7 +171,7 @@ tail -n +2 "$MANIFEST" | while IFS= read -r line; do
             ([$items[]|select(.type=="command_execution")|select((.command // "")|contains("skills/"+$leaf))]|length),
             ([$items[]|select((.type=="web_search" and (((.query // "") + (.action.query // ""))|contains("skills.qdrant.tech"))) or (.type=="command_execution" and ((.command // "")|contains("skills.qdrant.tech"))))]|length),
             ([$items[]|select(.type=="command_execution" or .type=="web_search" or .type=="file_change" or .type=="mcp_tool_call")]|length)
-          ] | @tsv' "$stdout" 2>/dev/null)"
+          ] | @tsv' "$stdout" 2>/dev/null || true)"
       if [[ -n "$codex_sig" && -n "$thread_started" && -n "$turn_terminal" ]]; then
         IFS=$'\t' read -r read_family read_leaf web_fetch tool_calls <<< "$codex_sig"
       else
@@ -249,7 +249,7 @@ tail -n +2 "$MANIFEST" | while IFS= read -r line; do
           ([$t[]|select(.name=="Read")    |select(((.input.file_path) // "")|contains("skills/"+$leaf))]|length),
           ([$t[]|select(.name=="WebFetch")|select(((.input.url) // "")|contains("skills.qdrant.tech"))]|length),
           ([$t[]|select(.name=="Bash")    |select(((.input.command) // "")|contains("skills.qdrant.tech"))]|length)
-        ] | @tsv' "$stdout" 2>/dev/null)"
+        ] | @tsv' "$stdout" 2>/dev/null || true)"
     if [[ -n "$sig" && -n "$init" && -n "$result_ev" ]]; then
       IFS=$'\t' read -r skill_tool read_family read_leaf wf curlf <<< "$sig"
     else
